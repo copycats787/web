@@ -362,7 +362,6 @@ footer .sep{margin:0 6px;opacity:.6}
 </style>
 </head>
 <body>
-<noscript><div><img src="https://mc.yandex.ru/watch/114810192" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 
 <header>
   <div class="wrap hd">
@@ -916,43 +915,18 @@ if(ck&&!ckDone){
 }
 })();
 </script>
-
 <!-- Yandex.Metrika counter -->
-<script>
-(function(m,e,t,r,i,k,a){
-  m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-  m[i].l=1*new Date();
-  m[i](114810192, 'init', {
-    webvisor: true,
-    clickmap: true,
-    referrer: document.referrer,
-    url: location.href,
-    accurateTrackBounce: true,
-    trackLinks: true
-  });
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114810192', 'ym');
 
-  function runMetrika() {
-    for (var j = 0; j < document.scripts.length; j++) {
-      if (document.scripts[j].src === r) { return; }
-    }
-    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
-  }
-
-  function scheduleMetrika() {
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(runMetrika, { timeout: 1200 });
-    } else {
-      setTimeout(runMetrika, 1000);
-    }
-  }
-
-  if (document.readyState === 'complete') {
-    scheduleMetrika();
-  } else {
-    window.addEventListener('load', scheduleMetrika, { once: true });
-  }
-})(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js?id=114810192', 'ym');
+    ym(114810192, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 </script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114810192" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
 </body>
 </html>

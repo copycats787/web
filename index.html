@@ -127,7 +127,7 @@ body.menu-open .ck{z-index:15}
 .price-tabs button:hover{border-color:rgba(103,51,24,.3)}
 .price-tabs button.active{background:var(--b);color:var(--w);border-color:var(--b)}
 
-.price-slider{margin:-24px -22px -64px;padding:24px 0 64px;overflow:hidden;box-sizing:content-box;will-change:height}
+.price-slider{--pd:.44s;--pe:cubic-bezier(.4,0,.2,1);margin:-24px -22px -64px;padding:24px 0 64px;overflow:hidden;box-sizing:content-box}
 .price-track{display:flex;align-items:flex-start;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 22px;margin:0}
 .price-track::-webkit-scrollbar{display:none}
 .price-track .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0}
@@ -144,11 +144,15 @@ body.menu-open .ck{z-index:15}
 .pl .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
 .pl .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-50%,-70%) rotate(45deg);transition:transform .3s ease,color .3s ease}
 .pl .sv.open .ch:after{transform:translate(-50%,-30%) rotate(225deg);color:var(--gold)}
-.pl .sd{height:0;overflow:hidden;visibility:hidden;transition:height .38s cubic-bezier(.22,.61,.36,1),visibility 0s linear .38s}
-.pl .sd.open{visibility:visible;transition:height .38s cubic-bezier(.22,.61,.36,1),visibility 0s}
-.pl .sd>div{opacity:0;transform:translate3d(0,-6px,0);transition:opacity .28s ease,transform .38s cubic-bezier(.22,.61,.36,1);will-change:opacity,transform}
+.pl .sd{height:0;overflow:hidden;visibility:hidden;transition:height var(--pd) var(--pe),visibility 0s linear var(--pd)}
+.pl .sd.open{visibility:visible;transition:height var(--pd) var(--pe),visibility 0s}
+.pl .sd>div{opacity:0;transform:translate3d(0,-6px,0);transition:opacity .28s ease,transform var(--pd) var(--pe);will-change:opacity,transform}
 .pl .sd.open>div{opacity:1;transform:translate3d(0,0,0);transition-delay:.06s}
 .price-track{overflow-anchor:none}
+/* мягкий fade неактивных колонок при перелистывании (только мобильная раскладка, где видна одна колонка) */
+.price-track .card{transition:transform .4s ease,box-shadow .4s ease,opacity var(--pd) var(--pe)}
+@media(max-width:759px){.price-track.fx .card:not(.is-on){opacity:.45}}
+@media(prefers-reduced-motion:reduce){.price-slider{--pd:.01s}}
 /* works */
 .wk-cats{display:grid;grid-template-columns:1fr;gap:12px}
 .wkc{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border:1px solid rgba(103,51,24,.04);border-radius:24px;background:var(--w);box-shadow:0 8px 24px rgba(103,51,24,.02);color:var(--t);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s ease,box-shadow .3s ease}
@@ -696,20 +700,27 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
 /* Price: раскрытие описания услуги (одна открытая в карточке), плавная анимация высоты */
 function svcSet(sd,open){
   if(sd._t){sd.removeEventListener('transitionend',sd._t);sd._t=null}
-  var inner=sd.firstElementChild,full=inner.scrollHeight;
+  clearTimeout(sd._tt);
+  var from=sd.getBoundingClientRect().height,to=0;
   if(open){
-    sd.style.height=sd.offsetHeight+'px';
+    /* точная (дробная) высота содержимого, чтобы в конце переход на auto не давал скачка */
+    sd.style.height='auto';
+    to=sd.getBoundingClientRect().height;
+    sd.style.height=from+'px';
+    sd.offsetHeight;
     sd.classList.add('open');
     sd.offsetHeight;
-    sd.style.height=full+'px';
-    sd._t=function(ev){if(ev.target!==sd||ev.propertyName!=='height')return;sd.style.height='auto';sd.removeEventListener('transitionend',sd._t);sd._t=null};
-    sd.addEventListener('transitionend',sd._t);
+    sd.style.height=to+'px';
   }else{
-    sd.style.height=sd.offsetHeight+'px';
+    sd.style.height=from+'px';
     sd.offsetHeight;
     sd.classList.remove('open');
     sd.style.height='0px';
   }
+  sd._to=to; /* конечная высота: слайдер берёт её для синхронной анимации */
+  sd._t=function(ev){if(ev.target!==sd||ev.propertyName!=='height')return;if(open)sd.style.height='auto';sd._to=null;sd.removeEventListener('transitionend',sd._t);sd._t=null};
+  sd.addEventListener('transitionend',sd._t);
+  sd._tt=setTimeout(function(){sd._to=null},620);
 }
 document.querySelectorAll('.pl .sv').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -718,6 +729,7 @@ document.querySelectorAll('.pl .sv').forEach(function(btn){
       if(b.classList.contains('open')){b.classList.remove('open');b.setAttribute('aria-expanded','false');svcSet(b.parentNode.querySelector('.sd'),false)}
     });
     if(willOpen){btn.classList.add('open');btn.setAttribute('aria-expanded','true');svcSet(btn.parentNode.querySelector('.sd'),true)}
+    if(window.priceFit)window.priceFit(); /* высота слайдера стартует в том же кадре и с той же кривой, что и описание */
   });
 });
 /* Works: категории -> полноэкранный просмотр */
@@ -759,51 +771,70 @@ if(pTabs&&pTrack){
   var pSlider=pTrack.parentElement;
   var pb=pTabs.querySelectorAll('button');
   var pc=pTrack.querySelectorAll('.card');
-  var pLock=false,pTimer,pCur=0,pAnimUntil=0;
+  var pLock=false,pTimer,pCur=0,pBusy=false,pBusyT=0,P_MS=440;
+  pTrack.classList.add('fx');
+  if(pc[0])pc[0].classList.add('is-on');
 
+  /* высота колонки в дробных px с учётом ещё раскрывающихся описаний (берём конечную высоту) */
+  function cardH(i){
+    var c=pc[i],h=c.getBoundingClientRect().height;
+    c.querySelectorAll('.sd').forEach(function(sd){
+      if(sd._to!=null)h+=sd._to-sd.getBoundingClientRect().height;
+    });
+    return h;
+  }
+  function wantH(){
+    var h=cardH(pCur);
+    if(window.innerWidth>=760&&pc[pCur+1])h=Math.max(h,cardH(pCur+1));
+    return h;
+  }
   function fitPrice(animate){
     if(!pc[pCur])return;
-    var h=pc[pCur].offsetHeight;
-    if(window.innerWidth>=760&&pc[pCur+1]){
-      h=Math.max(h,pc[pCur+1].offsetHeight);
-    }
+    if(!animate&&pBusy)return; /* пока идёт анимация, ResizeObserver не трогает высоту */
+    var h=wantH();
     var curH=parseFloat(pSlider.style.height);
-    if(!isNaN(curH)&&Math.abs(curH-h)<1)return;
-    if(!animate&&Date.now()<pAnimUntil)return;
+    if(!isNaN(curH)&&Math.abs(curH-h)<.5)return;
     if(animate){
-      pAnimUntil=Date.now()+400;
-      pSlider.style.transition='height .38s cubic-bezier(.22,.61,.36,1)';
+      pBusy=true;clearTimeout(pBusyT);
+      pBusyT=setTimeout(function(){pBusy=false;fitPrice(false)},P_MS+80);
+      pSlider.style.transition='height var(--pd) var(--pe)';
     }else{
       pSlider.style.transition='none';
     }
     pSlider.style.height=h+'px';
   }
-  
+  window.priceFit=function(){fitPrice(true)};
+
   function updatePriceTabs(idx){
     var changed=pCur!==idx;
     pCur=idx;
     pb.forEach(function(b, i){ b.classList.toggle('active', i===idx); });
+    pc.forEach(function(c, i){ c.classList.toggle('is-on', i===idx); });
     if(pb[idx]){
        var tabScroll=pb[idx].offsetLeft - (pTabs.offsetWidth/2) + (pb[idx].offsetWidth/2);
        pTabs.scrollTo({left:tabScroll, behavior:'smooth'});
     }
     if(changed)fitPrice(true);
   }
-  
+
+  /* блокировка скролл-синхронизации на время программной прокрутки по клику на вкладку:
+     снимается, когда прокрутка реально закончилась (а не по фиксированному таймеру) */
+  function pUnlock(){pLock=false;clearTimeout(pTimer)}
   pTabs.addEventListener('click', function(e){
     if(e.target.tagName==='BUTTON'){
       var idx=parseInt(e.target.getAttribute('data-index'),10);
       var targetLeft=pc[idx]?pc[idx].offsetLeft - pc[0].offsetLeft:0;
       pLock=true;
       clearTimeout(pTimer);
-      pTimer=setTimeout(function(){pLock=false},600);
+      pTimer=setTimeout(pUnlock,900);
       pTrack.scrollTo({left:targetLeft, behavior:'smooth'});
       updatePriceTabs(idx);
     }
   });
-  
+  pTrack.addEventListener('touchstart', pUnlock, {passive:true});
+
   pTrack.addEventListener('scroll', function(){
-    if(pLock)return;
+    if(pLock){clearTimeout(pTimer);pTimer=setTimeout(pUnlock,160);return}
     var step=pc.length>1?(pc[1].offsetLeft - pc[0].offsetLeft):pc[0].offsetWidth;
     var idx=Math.round(pTrack.scrollLeft/step);
     idx=Math.max(0, Math.min(pc.length-1, idx));

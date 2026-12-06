@@ -1037,15 +1037,11 @@ if(ck&&!ckDone){
           YMapControlButton = ymaps3.YMapControlButton,
           YMapListener = ymaps3.YMapListener;
 
-      // Скрываем лишние точки (салоны, бары), но оставляем отели и сетевые магазины как ориентиры
+      // Валидная схема для JS API 3.0: скрывает лишние POI, оставляя улицы, дома и остановки
       var cleanPoiTheme = [
         {
           tags: { any: ['poi'] },
           stylers: { visibility: 'off' }
-        },
-        {
-          tags: { any: ['hotel', 'shopping'] },
-          stylers: { visibility: 'on' }
         }
       ];
 
@@ -1058,14 +1054,14 @@ if(ck&&!ckDone){
       map.addChild(new YMapDefaultSchemeLayer({ customization: cleanPoiTheme }));
       map.addChild(new YMapDefaultFeaturesLayer());
 
-      // Защитный слой от случайного перехвата скролла на мобильных (активация по тапу)
+      // Защита от случайного перехвата скролла на мобильных (активация по тапу)
       var mapActivated = !isTouchDevice;
       var shieldEl = null;
 
       function activateMap() {
         if (mapActivated) return;
         mapActivated = true;
-        map.setBehaviors(['drag', 'pinchZoom', 'dblClick']);
+        map.update({ behaviors: ['drag', 'pinchZoom', 'dblClick'] });
         if (shieldEl) {
           shieldEl.style.opacity = '0';
           shieldEl.style.pointerEvents = 'none';

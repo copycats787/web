@@ -1192,12 +1192,6 @@ if(ck&&!ckDone){
           pathVisible = false;
         }
 
-        // Ориентиры видны на обзорном масштабе и мягко скрываются при приближении к двери
-        var showLandmarks = zoom < 18.2;
-        landmarkEls.forEach(function(el) {
-          el.style.opacity = showLandmarks ? '1' : '0';
-        });
-
         if (zoom >= 18.2) {
           if (!popupDismissed) setTipVisible(true);
         } else {

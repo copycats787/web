@@ -1245,22 +1245,24 @@ if(ck&&!ckDone){
       zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
       map.addChild(zoomControls);
 
-      // 5. Кнопка «Построить маршрут» в левый нижний угол (вместо «Открыть Яндекс Карты»)
+      // 5. Кнопка «Построить маршрут» в левый нижний угол (без лишней обёртки и с красной стрелкой)
+      var YMapControl = ymaps3.YMapControl;
       var routeControls = new YMapControls({ position: 'bottom left' });
       var routeLink = document.createElement('a');
+      routeLink.className = 'cn-route-btn';
       routeLink.href = 'https://yandex.ru/maps/?rtext=~' + ENTRANCE_COORDS[1] + ',' + ENTRANCE_COORDS[0];
       routeLink.target = '_blank';
       routeLink.rel = 'noopener';
       routeLink.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:8px 14px;border-radius:100px;font:500 12px/1.2 Montserrat,sans-serif;text-decoration:none;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);';
       routeLink.innerHTML =
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="rgba(229,57,53,.14)" stroke="#e53935" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>' +
         '<span>Построить маршрут</span>';
       routeLink.onclick = function() {
         if (typeof ym === 'function') {
           ym(114810192, 'reachGoal', 'map_route_click');
         }
       };
-      routeControls.addChild(new YMapControlButton({ element: routeLink }));
+      routeControls.addChild(new YMapControl({ element: routeLink }));
       map.addChild(routeControls);
 
     } catch (err) {

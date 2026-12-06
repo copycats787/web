@@ -32,15 +32,9 @@
 html{overflow-anchor:none;scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) var(--bg)}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--t);background:var(--w);line-height:1.6;overflow-x:hidden}
   
-/* Полностью скрываем стандартную кнопку "Открыть Яндекс Карты" и её пустую обёртку */
+/* Полностью скрываем стандартную кнопку "Открыть Яндекс Карты" в левом нижнем углу */
 #yandex-map [class*="gotoymaps"],
-#yandex-map [class*="open-maps"],
-#yandex-map [class*="controls_bottom_left"] > [class*="control"]:first-child:not(:last-child){display:none!important}
-
-/* Убираем двойную белую подложку YMapControlButton вокруг кастомной пилюли маршрута */
-#yandex-map .cn-route-wrap,
-#yandex-map .cn-route-wrap > button,
-#yandex-map [class*="control"]:has(.cn-route-btn){background:transparent!important;box-shadow:none!important;padding:0!important;border:0!important}
+#yandex-map [class*="open-maps"]{display:none!important}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar{width:8px}
@@ -1245,15 +1239,12 @@ if(ck&&!ckDone){
       zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
       map.addChild(zoomControls);
 
-      // 5. Кнопка «Построить маршрут» в левый нижний угол (без лишней обёртки и с красной стрелкой)
-      var YMapControl = ymaps3.YMapControl;
-      var routeControls = new YMapControls({ position: 'bottom left' });
+      // 5. Кнопка «Построить маршрут» напрямую в левом нижнем углу контейнера карты (без обёрток API)
       var routeLink = document.createElement('a');
-      routeLink.className = 'cn-route-btn';
       routeLink.href = 'https://yandex.ru/maps/?rtext=~' + ENTRANCE_COORDS[1] + ',' + ENTRANCE_COORDS[0];
       routeLink.target = '_blank';
       routeLink.rel = 'noopener';
-      routeLink.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:8px 14px;border-radius:100px;font:500 12px/1.2 Montserrat,sans-serif;text-decoration:none;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);';
+      routeLink.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:12;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:8px 14px;border-radius:100px;font:500 12px/1.2 Montserrat,sans-serif;text-decoration:none;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);';
       routeLink.innerHTML =
         '<svg width="13" height="13" viewBox="0 0 24 24" fill="rgba(229,57,53,.14)" stroke="#e53935" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>' +
         '<span>Построить маршрут</span>';
@@ -1262,8 +1253,7 @@ if(ck&&!ckDone){
           ym(114810192, 'reachGoal', 'map_route_click');
         }
       };
-      routeControls.addChild(new YMapControl({ element: routeLink }));
-      map.addChild(routeControls);
+      mapEl.appendChild(routeLink);
 
     } catch (err) {
       console.error('Ошибка инициализации карты:', err);

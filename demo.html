@@ -1073,10 +1073,10 @@ if(ck&&!ckDone){
 
       if (isTouchDevice) {
         shieldEl = document.createElement('div');
-        shieldEl.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;background:transparent;touch-action:pan-y;cursor:pointer;transition:opacity .25s ease;';
+        shieldEl.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;background:transparent;touch-action:pan-y;cursor:pointer;transition:opacity .25s ease;';
         shieldEl.innerHTML =
-          '<span style="background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:6px 14px;border-radius:100px;font:500 11.5px/1.2 Montserrat,sans-serif;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);pointer-events:none;">' +
-            'Нажмите, чтобы двигать карту' +
+          '<span style="background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:6px 14px;border-radius:100px;font:500 11.5px/1.2 Montserrat,sans-serif;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);pointer-events:none;">' +
+            'Нажмите по экрану, чтобы двигать карту' +
           '</span>';
         shieldEl.addEventListener('click', activateMap);
         mapEl.appendChild(shieldEl);

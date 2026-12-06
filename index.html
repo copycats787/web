@@ -127,7 +127,7 @@ body.menu-open .ck{z-index:15}
 .price-tabs button:hover{border-color:rgba(103,51,24,.3)}
 .price-tabs button.active{background:var(--b);color:var(--w);border-color:var(--b)}
 
-.price-slider{margin:-24px -22px -64px;padding:24px 0 64px;overflow:hidden;box-sizing:content-box}
+.price-slider{margin:-24px -22px -64px;padding:24px 0 64px;overflow:hidden;box-sizing:content-box;will-change:height}
 .price-track{display:flex;align-items:flex-start;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 22px;margin:0}
 .price-track::-webkit-scrollbar{display:none}
 .price-track .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0}
@@ -759,7 +759,7 @@ if(pTabs&&pTrack){
   var pSlider=pTrack.parentElement;
   var pb=pTabs.querySelectorAll('button');
   var pc=pTrack.querySelectorAll('.card');
-  var pLock=false,pTimer,pCur=0;
+  var pLock=false,pTimer,pCur=0,pAnimUntil=0;
 
   function fitPrice(animate){
     if(!pc[pCur])return;
@@ -769,19 +769,14 @@ if(pTabs&&pTrack){
     }
     var curH=parseFloat(pSlider.style.height);
     if(!isNaN(curH)&&Math.abs(curH-h)<1)return;
-    var oldB=pSlider.getBoundingClientRect().bottom;
-    var above=oldB<window.innerHeight*0.5;
-    pSlider.style.transition=(animate&&!above)?'height .35s cubic-bezier(.22,.61,.36,1)':'none';
-    pSlider.style.height=h+'px';
-    if(above&&!isNaN(curH)){
-      var dlt=pSlider.getBoundingClientRect().bottom-oldB;
-      if(dlt){
-        var de=document.documentElement,sb=de.style.scrollBehavior;
-        de.style.scrollBehavior='auto';
-        window.scrollBy(0,dlt);
-        de.style.scrollBehavior=sb;
-      }
+    if(!animate&&Date.now()<pAnimUntil)return;
+    if(animate){
+      pAnimUntil=Date.now()+400;
+      pSlider.style.transition='height .38s cubic-bezier(.22,.61,.36,1)';
+    }else{
+      pSlider.style.transition='none';
     }
+    pSlider.style.height=h+'px';
   }
   
   function updatePriceTabs(idx){

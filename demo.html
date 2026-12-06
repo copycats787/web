@@ -1033,25 +1033,6 @@ if(ck&&!ckDone){
   ];
   var ENTRANCE_COORDS = WALK_PATH[2];
 
-  // Ключевые ориентиры рядом со студией [Долгота, Широта]
-  var LANDMARKS = [
-    {
-      name: 'Пятёрочка · Сбер',
-      coords: [43.124497, 44.200076],
-      dots: ['#e53935', '#21a038']
-    },
-    {
-      name: 'Fix Price',
-      coords: [43.124602, 44.199946],
-      dots: ['#39a935']
-    },
-    {
-      name: 'Красное и Белое',
-      coords: [43.124901, 44.199924],
-      dots: ['#d32f2f']
-    }
-  ];
-
   async function initCrocusMap() {
     try {
       await ymaps3.ready;
@@ -1064,9 +1045,10 @@ if(ck&&!ckDone){
           YMapControlButton = ymaps3.YMapControlButton,
           YMapListener = ymaps3.YMapListener;
 
+      // Оставляем штатные метки Яндекса (магазины, отели, остановки), убираем общепит/бары и медиков
       var cleanPoiTheme = [
         {
-          tags: { any: ['poi'] },
+          tags: { any: ['food_and_drink', 'medicine'] },
           stylers: { visibility: 'off' }
         }
       ];
@@ -1109,27 +1091,6 @@ if(ck&&!ckDone){
         shieldEl.addEventListener('click', activateMap);
         mapEl.appendChild(shieldEl);
       }
-
-      // 0. Точечные ориентиры вокруг студии (видны на обзорном зуме, скрываются при приближении к двери)
-      var landmarkEls = [];
-      LANDMARKS.forEach(function(item) {
-        var el = document.createElement('div');
-        el.style.cssText =
-          'transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;' +
-          'background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);' +
-          'color:#5a463a;padding:3px 8px;border-radius:100px;' +
-          'font:500 10.5px/1.1 Montserrat,sans-serif;white-space:nowrap;' +
-          'border:1px solid rgba(103,51,24,.14);box-shadow:0 2px 8px rgba(103,51,24,.08);' +
-          'pointer-events:none;transition:opacity .25s ease;z-index:1;';
-
-        var dotsHtml = item.dots.map(function(color) {
-          return '<span style="width:6px;height:6px;border-radius:50%;background:' + color + ';flex:none;"></span>';
-        }).join('');
-
-        el.innerHTML = dotsHtml + '<span style="margin-left:1px;">' + item.name + '</span>';
-        map.addChild(new YMapMarker({ coordinates: item.coords }, el));
-        landmarkEls.push(el);
-      });
 
       // 1. Пунктирная дорожка (появляется при приближении)
       var walkPath = new YMapFeature({

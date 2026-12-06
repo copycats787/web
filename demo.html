@@ -1045,10 +1045,10 @@ if(ck&&!ckDone){
           YMapControlButton = ymaps3.YMapControlButton,
           YMapListener = ymaps3.YMapListener;
 
-      // Оставляем штатные метки Яндекса (магазины, отели, остановки), убираем общепит/бары и медиков
+      // Чистая подложка без сторонних коммерческих организаций
       var cleanPoiTheme = [
         {
-          tags: { any: ['food_and_drink', 'medicine'] },
+          tags: { any: ['poi'] },
           stylers: { visibility: 'off' }
         }
       ];

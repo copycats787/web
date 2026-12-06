@@ -1018,7 +1018,12 @@ if(ck&&!ckDone){
 
   // [Долгота, Широта]
   var STUDIO_COORDS = [43.124681, 44.199596];
-  var ENTRANCE_COORDS = [43.124666, 44.199602];
+  var WALK_PATH = [
+    [43.124618, 44.199613], // 1. от дорожки
+    [43.124637, 44.199607], // 2. промежуточная точка
+    [43.124665, 44.199600]  // 3. точка входа
+  ];
+  var ENTRANCE_COORDS = WALK_PATH[2];
 
   async function initCrocusMap() {
     try {
@@ -1027,10 +1032,11 @@ if(ck&&!ckDone){
           YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer,
           YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer,
           YMapMarker = ymaps3.YMapMarker,
+          YMapFeature = ymaps3.YMapFeature,
           YMapControls = ymaps3.YMapControls,
-          YMapControlButton = ymaps3.YMapControlButton;
+          YMapControlButton = ymaps3.YMapControlButton,
+          YMapListener = ymaps3.YMapListener;
 
-      // Стандартная подложка, скрыты только точки организаций (салоны, бары, магазины)
       var cleanPoiTheme = [
         {
           tags: { any: ['poi'] },
@@ -1046,34 +1052,96 @@ if(ck&&!ckDone){
       map.addChild(new YMapDefaultSchemeLayer({ customization: cleanPoiTheme }));
       map.addChild(new YMapDefaultFeaturesLayer());
 
-      // 1. Точка-основание входа со стрелкой со стороны дорожки (слева)
+      // 1. Пунктирная дорожка из 3 точек от тротуара до двери
+      var walkPath = new YMapFeature({
+        geometry: {
+          type: 'LineString',
+          coordinates: WALK_PATH
+        },
+        style: {
+          stroke: [
+            {
+              color: '#e0a100',
+              width: 3.5,
+              dash: [4, 7],
+              className: 'cn-path'
+            }
+          ]
+        }
+      });
+      map.addChild(walkPath);
+
+      // 2. Точка входа + плашка «Вход с улицы» + мини-попап с пояснением
+      var popupDismissed = false;
       var entrancePin = document.createElement('div');
-      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:1;';
+      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:2;';
       entrancePin.innerHTML =
         '<span class="cn-pulse" style="position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:rgba(224,161,0,.45);animation:cnPulse 2.4s ease-out infinite;pointer-events:none;"></span>' +
         '<span style="position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#e0a100;border:2px solid #673318;box-shadow:0 2px 6px rgba(103,51,24,.35);"></span>' +
-        '<div style="position:absolute;right:10px;top:4px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#673318;padding:3px 8px;border-radius:100px;font:500 11px/1.1 Montserrat,sans-serif;white-space:nowrap;border:1px solid rgba(103,51,24,.18);box-shadow:0 4px 12px rgba(103,51,24,.14);">' +
-          '<span>Вход</span>' +
+        '<div style="position:absolute;right:10px;top:6px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#673318;padding:4px 9px;border-radius:100px;font:500 11px/1.1 Montserrat,sans-serif;white-space:nowrap;border:1px solid rgba(103,51,24,.18);box-shadow:0 4px 12px rgba(103,51,24,.14);">' +
+          '<span>Вход с улицы</span>' +
           '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#e0a100" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M4.5 2.5H9.5V7.5"/></svg>' +
+        '</div>' +
+        '<div id="cnEntranceTip" style="position:absolute;left:0;top:24px;transform:translate(-50%,6px);width:236px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#673318;padding:10px 28px 10px 13px;border-radius:16px;font:400 12px/1.4 Montserrat,sans-serif;border:1px solid rgba(224,161,0,.45);box-shadow:0 10px 26px rgba(103,51,24,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,transform .28s ease;cursor:default;">' +
+          '<div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:#fff;border-left:1px solid rgba(224,161,0,.45);border-top:1px solid rgba(224,161,0,.45);"></div>' +
+          '<span>Вход со стороны улицы 50 Лет Октября (со стороны проезжей части)</span>' +
+          '<button type="button" id="cnTipClose" aria-label="Закрыть подсказку" style="position:absolute;top:6px;right:6px;width:20px;height:20px;border:0;background:transparent;color:#8a6a58;font-size:16px;line-height:1;cursor:pointer;padding:0;">×</button>' +
         '</div>';
-      entrancePin.onclick = function() {
-        map.update({ location: { center: ENTRANCE_COORDS, zoom: 19.2, duration: 450 } });
+
+      var tipEl = entrancePin.querySelector('#cnEntranceTip');
+      var tipClose = entrancePin.querySelector('#cnTipClose');
+
+      function setTipVisible(show) {
+        if (!tipEl) return;
+        tipEl.style.opacity = show ? '1' : '0';
+        tipEl.style.visibility = show ? 'visible' : 'hidden';
+        tipEl.style.pointerEvents = show ? 'auto' : 'none';
+        tipEl.style.transform = show ? 'translate(-50%,0)' : 'translate(-50%,6px)';
+      }
+
+      tipClose.onclick = function(e) {
+        e.stopPropagation();
+        popupDismissed = true;
+        setTipVisible(false);
       };
+
+      tipEl.onclick = function(e) {
+        e.stopPropagation();
+      };
+
+      function focusEntrance() {
+        popupDismissed = false;
+        map.update({ location: { center: ENTRANCE_COORDS, zoom: 19.2, duration: 450 } });
+        setTipVisible(true);
+      }
+
+      entrancePin.onclick = focusEntrance;
       map.addChild(new YMapMarker({ coordinates: ENTRANCE_COORDS }, entrancePin));
 
-      // 2. Главный пин студии с хвостиком и пульсацией
+      // 3. Главный пин студии с хвостиком и пульсацией
       var studioPin = document.createElement('div');
-      studioPin.style.cssText = 'position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2;padding-bottom:4px;';
+      studioPin.style.cssText = 'position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3;padding-bottom:4px;';
       studioPin.innerHTML =
         '<div style="background:#673318;color:#F8F0DF;padding:7px 14px;border-radius:100px;font:500 13px/1.2 Montserrat,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgba(103,51,24,.28);border:1.5px solid #e0a100;">Crocus Nails</div>' +
         '<div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #e0a100;margin-top:-1px;"></div>' +
         '<span class="cn-pulse" style="position:absolute;left:50%;bottom:2px;width:14px;height:14px;border-radius:50%;background:rgba(103,51,24,.35);animation:cnPulse 2.8s ease-out infinite;pointer-events:none;"></span>';
-      studioPin.onclick = function() {
-        map.update({ location: { center: STUDIO_COORDS, zoom: 19.2, duration: 450 } });
-      };
+      studioPin.onclick = focusEntrance;
       map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, studioPin));
 
-      // 3. Минималистичные кнопки зума
+      // Автоматическое появление/скрытие мини-попапа при ручном изменении зума
+      map.addChild(new YMapListener({
+        onUpdate: function(obj) {
+          if (!obj || !obj.location) return;
+          if (obj.location.zoom >= 18.2) {
+            if (!popupDismissed) setTipVisible(true);
+          } else {
+            popupDismissed = false;
+            setTipVisible(false);
+          }
+        }
+      }));
+
+      // 4. Минималистичные кнопки зума
       var zoomControls = new YMapControls({ position: 'right' });
       var btnCss = 'width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;border:1px solid rgba(103,51,24,.16);font:400 19px/1 sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(103,51,24,.1);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;';
 

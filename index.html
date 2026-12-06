@@ -128,9 +128,9 @@ body.menu-open .ck{z-index:15}
 .price-tabs button.active{background:var(--b);color:var(--w);border-color:var(--b)}
 
 .price-slider{margin:0 -22px}
-.price-track{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:24px 22px 64px;margin:-24px 0 -64px}
+.price-track{display:flex;align-items:flex-start;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:24px 22px 64px;margin:-24px 0 -64px}
 .price-track::-webkit-scrollbar{display:none}
-.price-track .card{flex:0 0 100%;scroll-snap-align:center;margin:0}
+.price-track .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0}
 
 .card{background:var(--w);border-radius:32px;padding:32px;border:1px solid rgba(103,51,24,.06);box-shadow:0 12px 36px rgba(103,51,24,.03);transition:transform .4s ease, box-shadow .4s ease}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(103,51,24,.08)}}
@@ -758,6 +758,7 @@ var pTrack=document.getElementById('priceTrack');
 if(pTabs&&pTrack){
   var pb=pTabs.querySelectorAll('button');
   var pc=pTrack.querySelectorAll('.card');
+  var pLock=false,pTimer;
   
   function updatePriceTabs(idx){
     pb.forEach(function(b, i){ b.classList.toggle('active', i===idx); });
@@ -769,21 +770,23 @@ if(pTabs&&pTrack){
   
   pTabs.addEventListener('click', function(e){
     if(e.target.tagName==='BUTTON'){
-      var idx=parseInt(e.target.getAttribute('data-index'));
-      var gap=16; 
-      var cardWidth=pc[0].offsetWidth + gap;
-      pTrack.scrollTo({left:idx*cardWidth, behavior:'smooth'});
+      var idx=parseInt(e.target.getAttribute('data-index'),10);
+      var targetLeft=pc[idx]?pc[idx].offsetLeft - pc[0].offsetLeft:0;
+      pLock=true;
+      clearTimeout(pTimer);
+      pTimer=setTimeout(function(){pLock=false},600);
+      pTrack.scrollTo({left:targetLeft, behavior:'smooth'});
       updatePriceTabs(idx);
     }
   });
   
   pTrack.addEventListener('scroll', function(){
-    var gap=16;
-    var cardWidth=pc[0].offsetWidth + gap;
-    var idx=Math.round(pTrack.scrollLeft/cardWidth);
+    if(pLock)return;
+    var step=pc.length>1?(pc[1].offsetLeft - pc[0].offsetLeft):pc[0].offsetWidth;
+    var idx=Math.round(pTrack.scrollLeft/step);
     idx=Math.max(0, Math.min(pc.length-1, idx));
     var currentActive=pTabs.querySelector('.active');
-    if(!currentActive || parseInt(currentActive.getAttribute('data-index'))!==idx){
+    if(!currentActive || parseInt(currentActive.getAttribute('data-index'),10)!==idx){
        updatePriceTabs(idx);
     }
   }, {passive:true});

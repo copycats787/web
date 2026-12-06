@@ -1033,6 +1033,25 @@ if(ck&&!ckDone){
   ];
   var ENTRANCE_COORDS = WALK_PATH[2];
 
+  // Ключевые ориентиры рядом со студией [Долгота, Широта]
+  var LANDMARKS = [
+    {
+      name: 'Пятёрочка · Сбер',
+      coords: [43.124497, 44.200076],
+      dots: ['#e53935', '#21a038']
+    },
+    {
+      name: 'Fix Price',
+      coords: [43.124602, 44.199946],
+      dots: ['#39a935']
+    },
+    {
+      name: 'Красное и Белое',
+      coords: [43.124901, 44.199924],
+      dots: ['#d32f2f']
+    }
+  ];
+
   async function initCrocusMap() {
     try {
       await ymaps3.ready;
@@ -1091,7 +1110,28 @@ if(ck&&!ckDone){
         mapEl.appendChild(shieldEl);
       }
 
-      // 1. Пунктирная дорожка (добавляется на карту при приближении)
+      // 0. Точечные ориентиры вокруг студии (видны на обзорном зуме, скрываются при приближении к двери)
+      var landmarkEls = [];
+      LANDMARKS.forEach(function(item) {
+        var el = document.createElement('div');
+        el.style.cssText =
+          'transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;' +
+          'background:rgba(255,255,255,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);' +
+          'color:#5a463a;padding:3px 8px;border-radius:100px;' +
+          'font:500 10.5px/1.1 Montserrat,sans-serif;white-space:nowrap;' +
+          'border:1px solid rgba(103,51,24,.14);box-shadow:0 2px 8px rgba(103,51,24,.08);' +
+          'pointer-events:none;transition:opacity .25s ease;z-index:1;';
+
+        var dotsHtml = item.dots.map(function(color) {
+          return '<span style="width:6px;height:6px;border-radius:50%;background:' + color + ';flex:none;"></span>';
+        }).join('');
+
+        el.innerHTML = dotsHtml + '<span style="margin-left:1px;">' + item.name + '</span>';
+        map.addChild(new YMapMarker({ coordinates: item.coords }, el));
+        landmarkEls.push(el);
+      });
+
+      // 1. Пунктирная дорожка (появляется при приближении)
       var walkPath = new YMapFeature({
         geometry: {
           type: 'LineString',
@@ -1138,7 +1178,6 @@ if(ck&&!ckDone){
         tipEl.style.transform = show ? 'translate(-50%,0)' : 'translate(-50%,6px)';
       }
 
-      // Управление детализацией в зависимости от масштаба
       function updateDetailByZoom(zoom) {
         var showDetails = zoom >= 17.6;
         entrancePin.style.opacity = showDetails ? '1' : '0';
@@ -1152,6 +1191,12 @@ if(ck&&!ckDone){
           map.removeChild(walkPath);
           pathVisible = false;
         }
+
+        // Ориентиры видны на обзорном масштабе и мягко скрываются при приближении к двери
+        var showLandmarks = zoom < 18.2;
+        landmarkEls.forEach(function(el) {
+          el.style.opacity = showLandmarks ? '1' : '0';
+        });
 
         if (zoom >= 18.2) {
           if (!popupDismissed) setTipVisible(true);
@@ -1194,7 +1239,7 @@ if(ck&&!ckDone){
       studioPin.onclick = focusEntrance;
       map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, studioPin));
 
-      // Слушатель изменения масштаба (адаптивная детализация)
+      // Слушатель изменения масштаба
       map.addChild(new YMapListener({
         onUpdate: function(obj) {
           if (!obj || !obj.location) return;
@@ -1243,7 +1288,7 @@ if(ck&&!ckDone){
       zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
       map.addChild(zoomControls);
 
-      // 5. Кнопка «Построить маршрут» напрямую в левом нижнем углу контейнера карты (без обёрток API)
+      // 5. Кнопка «Построить маршрут» напрямую в левом нижнем углу контейнера карты
       var routeLink = document.createElement('a');
       routeLink.href = 'https://yandex.ru/maps/?rtext=~' + ENTRANCE_COORDS[1] + ',' + ENTRANCE_COORDS[0];
       routeLink.target = '_blank';

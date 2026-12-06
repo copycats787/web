@@ -31,6 +31,10 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{overflow-anchor:none;scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) var(--bg)}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--t);background:var(--w);line-height:1.6;overflow-x:hidden}
+  
+/* Скрываем стандартную белую кнопку "Открыть Яндекс Карты", чтобы заменить её на кнопку маршрута */
+#yandex-map [class*="gotoymaps"],
+#yandex-map [class*="open-maps"]{display:none!important}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar{width:8px}
@@ -1037,7 +1041,6 @@ if(ck&&!ckDone){
           YMapControlButton = ymaps3.YMapControlButton,
           YMapListener = ymaps3.YMapListener;
 
-      // Валидная схема для JS API 3.0: скрывает лишние POI, оставляя улицы, дома и остановки
       var cleanPoiTheme = [
         {
           tags: { any: ['poi'] },
@@ -1046,8 +1049,10 @@ if(ck&&!ckDone){
       ];
 
       var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var initialZoom = 16.5;
+
       var map = new YMap(mapEl, {
-        location: { center: STUDIO_COORDS, zoom: 16.5 },
+        location: { center: STUDIO_COORDS, zoom: initialZoom },
         behaviors: isTouchDevice ? ['dblClick'] : ['drag', 'pinchZoom', 'dblClick']
       });
 
@@ -1082,7 +1087,7 @@ if(ck&&!ckDone){
         mapEl.appendChild(shieldEl);
       }
 
-      // 1. Пунктирная дорожка из 3 точек от тротуара до двери
+      // 1. Пунктирная дорожка (добавляется на карту при приближении)
       var walkPath = new YMapFeature({
         geometry: {
           type: 'LineString',
@@ -1099,12 +1104,12 @@ if(ck&&!ckDone){
           ]
         }
       });
-      map.addChild(walkPath);
+      var pathVisible = false;
 
       // 2. Точка входа + плашка «Вход с улицы» + мини-попап с пояснением
       var popupDismissed = false;
       var entrancePin = document.createElement('div');
-      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:2;';
+      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:2;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;';
       entrancePin.innerHTML =
         '<span class="cn-pulse" style="position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:rgba(224,161,0,.45);animation:cnPulse 2.4s ease-out infinite;pointer-events:none;"></span>' +
         '<span style="position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#e0a100;border:2px solid #673318;box-shadow:0 2px 6px rgba(103,51,24,.35);"></span>' +
@@ -1129,6 +1134,29 @@ if(ck&&!ckDone){
         tipEl.style.transform = show ? 'translate(-50%,0)' : 'translate(-50%,6px)';
       }
 
+      // Управление детализацией в зависимости от масштаба
+      function updateDetailByZoom(zoom) {
+        var showDetails = zoom >= 17.6;
+        entrancePin.style.opacity = showDetails ? '1' : '0';
+        entrancePin.style.visibility = showDetails ? 'visible' : 'hidden';
+        entrancePin.style.pointerEvents = showDetails ? 'auto' : 'none';
+
+        if (showDetails && !pathVisible) {
+          map.addChild(walkPath);
+          pathVisible = true;
+        } else if (!showDetails && pathVisible) {
+          map.removeChild(walkPath);
+          pathVisible = false;
+        }
+
+        if (zoom >= 18.2) {
+          if (!popupDismissed) setTipVisible(true);
+        } else {
+          popupDismissed = false;
+          setTipVisible(false);
+        }
+      }
+
       tipClose.onclick = function(e) {
         e.stopPropagation();
         popupDismissed = true;
@@ -1143,7 +1171,7 @@ if(ck&&!ckDone){
         activateMap();
         popupDismissed = false;
         map.update({ location: { center: ENTRANCE_COORDS, zoom: 19.2, duration: 450 } });
-        setTipVisible(true);
+        updateDetailByZoom(19.2);
         if (typeof ym === 'function') {
           ym(114810192, 'reachGoal', 'map_entrance_click');
         }
@@ -1162,16 +1190,11 @@ if(ck&&!ckDone){
       studioPin.onclick = focusEntrance;
       map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, studioPin));
 
-      // Автоматическое появление/скрытие мини-попапа при ручном изменении зума
+      // Слушатель изменения масштаба (адаптивная детализация)
       map.addChild(new YMapListener({
         onUpdate: function(obj) {
           if (!obj || !obj.location) return;
-          if (obj.location.zoom >= 18.2) {
-            if (!popupDismissed) setTipVisible(true);
-          } else {
-            popupDismissed = false;
-            setTipVisible(false);
-          }
+          updateDetailByZoom(obj.location.zoom);
         }
       }));
 
@@ -1207,14 +1230,32 @@ if(ck&&!ckDone){
       recenterBtn.onclick = function() {
         activateMap();
         popupDismissed = false;
-        setTipVisible(false);
-        map.update({ location: { center: STUDIO_COORDS, zoom: 16.5, duration: 400 } });
+        map.update({ location: { center: STUDIO_COORDS, zoom: initialZoom, duration: 400 } });
+        updateDetailByZoom(initialZoom);
       };
 
       zoomControls.addChild(new YMapControlButton({ element: zoomIn }));
       zoomControls.addChild(new YMapControlButton({ element: zoomOut }));
       zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
       map.addChild(zoomControls);
+
+      // 5. Кнопка «Построить маршрут» в левый нижний угол (вместо «Открыть Яндекс Карты»)
+      var routeControls = new YMapControls({ position: 'bottom left' });
+      var routeLink = document.createElement('a');
+      routeLink.href = 'https://yandex.ru/maps/?rtext=~' + ENTRANCE_COORDS[1] + ',' + ENTRANCE_COORDS[0];
+      routeLink.target = '_blank';
+      routeLink.rel = 'noopener';
+      routeLink.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:8px 14px;border-radius:100px;font:500 12px/1.2 Montserrat,sans-serif;text-decoration:none;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);';
+      routeLink.innerHTML =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e0a100" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>' +
+        '<span>Построить маршрут</span>';
+      routeLink.onclick = function() {
+        if (typeof ym === 'function') {
+          ym(114810192, 'reachGoal', 'map_route_click');
+        }
+      };
+      routeControls.addChild(new YMapControlButton({ element: routeLink }));
+      map.addChild(routeControls);
 
     } catch (err) {
       console.error('Ошибка инициализации карты:', err);

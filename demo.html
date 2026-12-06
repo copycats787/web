@@ -1037,20 +1037,54 @@ if(ck&&!ckDone){
           YMapControlButton = ymaps3.YMapControlButton,
           YMapListener = ymaps3.YMapListener;
 
+      // Скрываем лишние точки (салоны, бары), но оставляем отели и сетевые магазины как ориентиры
       var cleanPoiTheme = [
         {
           tags: { any: ['poi'] },
           stylers: { visibility: 'off' }
+        },
+        {
+          tags: { any: ['hotel', 'shopping'] },
+          stylers: { visibility: 'on' }
         }
       ];
 
+      var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
       var map = new YMap(mapEl, {
         location: { center: STUDIO_COORDS, zoom: 16.5 },
-        behaviors: ['drag', 'pinchZoom', 'dblClick']
+        behaviors: isTouchDevice ? ['dblClick'] : ['drag', 'pinchZoom', 'dblClick']
       });
 
       map.addChild(new YMapDefaultSchemeLayer({ customization: cleanPoiTheme }));
       map.addChild(new YMapDefaultFeaturesLayer());
+
+      // Защитный слой от случайного перехвата скролла на мобильных (активация по тапу)
+      var mapActivated = !isTouchDevice;
+      var shieldEl = null;
+
+      function activateMap() {
+        if (mapActivated) return;
+        mapActivated = true;
+        map.setBehaviors(['drag', 'pinchZoom', 'dblClick']);
+        if (shieldEl) {
+          shieldEl.style.opacity = '0';
+          shieldEl.style.pointerEvents = 'none';
+          setTimeout(function() {
+            if (shieldEl && shieldEl.parentNode) shieldEl.parentNode.removeChild(shieldEl);
+          }, 260);
+        }
+      }
+
+      if (isTouchDevice) {
+        shieldEl = document.createElement('div');
+        shieldEl.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;background:transparent;touch-action:pan-y;cursor:pointer;transition:opacity .25s ease;';
+        shieldEl.innerHTML =
+          '<span style="background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:6px 14px;border-radius:100px;font:500 11.5px/1.2 Montserrat,sans-serif;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);pointer-events:none;">' +
+            'Нажмите, чтобы двигать карту' +
+          '</span>';
+        shieldEl.addEventListener('click', activateMap);
+        mapEl.appendChild(shieldEl);
+      }
 
       // 1. Пунктирная дорожка из 3 точек от тротуара до двери
       var walkPath = new YMapFeature({
@@ -1071,7 +1105,7 @@ if(ck&&!ckDone){
       });
       map.addChild(walkPath);
 
-      // 2. Точка входа + плашка «Вход с улицы» со стороны улицы (в клине под пунктиром и над попапом)
+      // 2. Точка входа + плашка «Вход с улицы» + мини-попап с пояснением
       var popupDismissed = false;
       var entrancePin = document.createElement('div');
       entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:2;';
@@ -1110,9 +1144,13 @@ if(ck&&!ckDone){
       };
 
       function focusEntrance() {
+        activateMap();
         popupDismissed = false;
         map.update({ location: { center: ENTRANCE_COORDS, zoom: 19.2, duration: 450 } });
         setTipVisible(true);
+        if (typeof ym === 'function') {
+          ym(114810192, 'reachGoal', 'map_entrance_click');
+        }
       }
 
       entrancePin.onclick = focusEntrance;
@@ -1141,7 +1179,7 @@ if(ck&&!ckDone){
         }
       }));
 
-      // 4. Минималистичные кнопки зума
+      // 4. Минималистичные кнопки зума + кнопка возврата к студии
       var zoomControls = new YMapControls({ position: 'right' });
       var btnCss = 'width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;border:1px solid rgba(103,51,24,.16);font:400 19px/1 sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(103,51,24,.1);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;';
 
@@ -1151,6 +1189,7 @@ if(ck&&!ckDone){
       zoomIn.textContent = '+';
       zoomIn.style.cssText = btnCss;
       zoomIn.onclick = function() {
+        activateMap();
         map.update({ location: { zoom: Math.min(20.5, map.zoom + 1), duration: 250 } });
       };
 
@@ -1160,11 +1199,25 @@ if(ck&&!ckDone){
       zoomOut.textContent = '−';
       zoomOut.style.cssText = btnCss;
       zoomOut.onclick = function() {
+        activateMap();
         map.update({ location: { zoom: Math.max(11, map.zoom - 1), duration: 250 } });
+      };
+
+      var recenterBtn = document.createElement('button');
+      recenterBtn.type = 'button';
+      recenterBtn.setAttribute('aria-label', 'Вернуться к студии');
+      recenterBtn.style.cssText = btnCss + 'margin-top:4px;';
+      recenterBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+      recenterBtn.onclick = function() {
+        activateMap();
+        popupDismissed = false;
+        setTipVisible(false);
+        map.update({ location: { center: STUDIO_COORDS, zoom: 16.5, duration: 400 } });
       };
 
       zoomControls.addChild(new YMapControlButton({ element: zoomIn }));
       zoomControls.addChild(new YMapControlButton({ element: zoomOut }));
+      zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
       map.addChild(zoomControls);
 
     } catch (err) {

@@ -260,7 +260,9 @@ details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(
 .ct em{display:block;font-style:normal;font-size:14px;opacity:.7;margin-top:2px}
 .ct a{text-decoration:none;font-weight:400;color:var(--b);border-bottom:1px solid #ccc;transition:border-color .3s ease}
 .ct a:hover{border-color:var(--gold)}
-.map{height:360px;border-radius:32px;overflow:hidden;background:#F3E8D2;position:relative;border:1px solid rgba(103,51,24,.12);box-shadow:0 12px 36px rgba(103,51,24,.05)}
+.map{height:360px;border-radius:32px;overflow:hidden;background:#F3E8D2;position:relative;border:1px solid rgba(103,51,24,.12);box-shadow:0 12px 36px rgba(103,51,24,.05);isolation:isolate;transform:translateZ(0)}
+@keyframes cnPulse{0%{transform:translate(-50%,-50%) scale(.85);opacity:.75}70%{transform:translate(-50%,-50%) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cn-pulse{animation:none!important;opacity:.35!important}}
 .map>div{width:100%;height:100%}
 .map iframe{width:100%!important;height:100%!important;max-width:100%;border:0;display:block}
 .map-more{position:relative;z-index:1;width:100%;margin-top:20px}
@@ -1016,6 +1018,7 @@ if(ck&&!ckDone){
 
   // [Долгота, Широта]
   var STUDIO_COORDS = [43.124681, 44.199596];
+  var ENTRANCE_COORDS = [43.124666, 44.199602];
 
   async function initCrocusMap() {
     try {
@@ -1023,20 +1026,79 @@ if(ck&&!ckDone){
       var YMap = ymaps3.YMap,
           YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer,
           YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer,
-          YMapMarker = ymaps3.YMapMarker;
+          YMapMarker = ymaps3.YMapMarker,
+          YMapControls = ymaps3.YMapControls,
+          YMapControlButton = ymaps3.YMapControlButton;
+
+      // Стандартная подложка, скрыты только точки организаций (салоны, бары, магазины)
+      var cleanPoiTheme = [
+        {
+          tags: { any: ['poi'] },
+          stylers: { visibility: 'off' }
+        }
+      ];
 
       var map = new YMap(mapEl, {
         location: { center: STUDIO_COORDS, zoom: 16.5 },
         behaviors: ['drag', 'pinchZoom', 'dblClick']
       });
 
-      map.addChild(new YMapDefaultSchemeLayer());
+      map.addChild(new YMapDefaultSchemeLayer({ customization: cleanPoiTheme }));
       map.addChild(new YMapDefaultFeaturesLayer());
 
-      var pin = document.createElement('div');
-      pin.style.cssText = 'transform:translate(-50%,-100%);background:#673318;color:#F8F0DF;padding:8px 14px;border-radius:100px;font:500 13px/1.2 Montserrat,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgba(103,51,24,.28);border:1.5px solid #e0a100;cursor:pointer;';
-      pin.textContent = 'Crocus Nails';
-      map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, pin));
+      // 1. Точка-основание входа со стрелкой
+      var entrancePin = document.createElement('div');
+      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:1;';
+      entrancePin.innerHTML =
+        '<span class="cn-pulse" style="position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:rgba(224,161,0,.45);animation:cnPulse 2.4s ease-out infinite;pointer-events:none;"></span>' +
+        '<span style="position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#e0a100;border:2px solid #673318;box-shadow:0 2px 6px rgba(103,51,24,.35);"></span>' +
+        '<div style="position:absolute;left:8px;top:6px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#673318;padding:3px 8px;border-radius:100px;font:500 11px/1.1 Montserrat,sans-serif;white-space:nowrap;border:1px solid rgba(103,51,24,.18);box-shadow:0 4px 12px rgba(103,51,24,.14);">' +
+          '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#e0a100" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9.5L2.5 2.5M2.5 7.5V2.5H7.5"/></svg>' +
+          '<span>Вход</span>' +
+        '</div>';
+      entrancePin.onclick = function() {
+        map.update({ location: { center: ENTRANCE_COORDS, zoom: 18.5, duration: 450 } });
+      };
+      map.addChild(new YMapMarker({ coordinates: ENTRANCE_COORDS }, entrancePin));
+
+      // 2. Главный пин студия с хвостиком и пульсацией
+      var studioPin = document.createElement('div');
+      studioPin.style.cssText = 'position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2;padding-bottom:4px;';
+      studioPin.innerHTML =
+        '<div style="background:#673318;color:#F8F0DF;padding:7px 14px;border-radius:100px;font:500 13px/1.2 Montserrat,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgba(103,51,24,.28);border:1.5px solid #e0a100;">Crocus Nails</div>' +
+        '<div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #e0a100;margin-top:-1px;"></div>' +
+        '<span class="cn-pulse" style="position:absolute;left:50%;bottom:2px;width:14px;height:14px;border-radius:50%;background:rgba(103,51,24,.35);animation:cnPulse 2.8s ease-out infinite;pointer-events:none;"></span>';
+      studioPin.onclick = function() {
+        map.update({ location: { center: STUDIO_COORDS, zoom: 18.2, duration: 450 } });
+      };
+      map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, studioPin));
+
+      // 3. Минималистичные кнопки зума (видны и на мобильных, и на десктопе)
+      var zoomControls = new YMapControls({ position: 'right' });
+      var btnCss = 'width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;border:1px solid rgba(103,51,24,.16);font:400 19px/1 sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(103,51,24,.1);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;';
+
+      var zoomIn = document.createElement('button');
+      zoomIn.type = 'button';
+      zoomIn.setAttribute('aria-label', 'Приблизить');
+      zoomIn.textContent = '+';
+      zoomIn.style.cssText = btnCss;
+      zoomIn.onclick = function() {
+        map.update({ location: { zoom: Math.min(20, map.zoom + 1), duration: 250 } });
+      };
+
+      var zoomOut = document.createElement('button');
+      zoomOut.type = 'button';
+      zoomOut.setAttribute('aria-label', 'Отдалить');
+      zoomOut.textContent = '−';
+      zoomOut.style.cssText = btnCss;
+      zoomOut.onclick = function() {
+        map.update({ location: { zoom: Math.max(11, map.zoom - 1), duration: 250 } });
+      };
+
+      zoomControls.addChild(new YMapControlButton({ element: zoomIn }));
+      zoomControls.addChild(new YMapControlButton({ element: zoomOut }));
+      map.addChild(zoomControls);
+
     } catch (err) {
       console.error('Ошибка инициализации карты:', err);
     }

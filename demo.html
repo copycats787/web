@@ -1014,81 +1014,32 @@ if(ck&&!ckDone){
   if (!mapEl) return;
   var mapLoaded = false;
 
-  // Координаты студии в формате API 3.0: [Долгота, Широта]
+  // [Долгота, Широта]
   var STUDIO_COORDS = [43.124681, 44.199596];
 
-  // Палитра карты, адаптированная под стиль Crocus Nails (#F8F0DF, #673318, #e0a100)
-  var CROCUS_MAP_STYLE = [
-    {
-      "tags": { "any": ["land", "landcover"] },
-      "elements": "geometry",
-      "stylers": { "color": "#F3E8D2" }
-    },
-    {
-      "tags": { "any": ["park", "vegetation"] },
-      "elements": "geometry",
-      "stylers": { "color": "#E6DEC3" }
-    },
-    {
-      "tags": { "any": ["water"] },
-      "elements": "geometry",
-      "stylers": { "color": "#DFD7C5" }
-    },
-    {
-      "tags": { "any": ["building"] },
-      "elements": "geometry.fill",
-      "stylers": { "color": "#FAF4E8" }
-    },
-    {
-      "tags": { "any": ["building"] },
-      "elements": "geometry.outline",
-      "stylers": { "color": "#E2D2B7" }
-    },
-    {
-      "tags": { "any": ["road"] },
-      "elements": "geometry.fill",
-      "stylers": { "color": "#FFFFFF" }
-    },
-    {
-      "tags": { "any": ["road"] },
-      "elements": "geometry.outline",
-      "stylers": { "color": "#E5D6BC" }
-    },
-    {
-      "tags": { "any": ["road_1", "road_2", "road_3"] },
-      "elements": "geometry.fill",
-      "stylers": { "color": "#F7E5B7" }
-    },
-    {
-      "tags": { "any": ["road", "address", "admin"] },
-      "elements": "label.text.fill",
-      "stylers": { "color": "#673318" }
-    },
-    {
-      "tags": { "any": ["road", "address", "admin"] },
-      "elements": "label.text.outline",
-      "stylers": { "color": "#FAF4E8" }
-    },
-    {
-      "tags": { "any": ["poi"] },
-      "elements": "label",
-      "stylers": { "visibility": "off" }
-    }
-  ];
-
   async function initCrocusMap() {
-    await ymaps3.ready;
-    var YMap = ymaps3.YMap,
-        YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer,
-        YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer;
+    try {
+      await ymaps3.ready;
+      var YMap = ymaps3.YMap,
+          YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer,
+          YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer,
+          YMapMarker = ymaps3.YMapMarker;
 
-    var map = new YMap(mapEl, {
-      location: { center: STUDIO_COORDS, zoom: 16.5 },
-      behaviors: ['drag', 'pinchZoom', 'dblClick']
-    });
+      var map = new YMap(mapEl, {
+        location: { center: STUDIO_COORDS, zoom: 16.5 },
+        behaviors: ['drag', 'pinchZoom', 'dblClick']
+      });
 
-    map.addChild(new YMapDefaultSchemeLayer({ customization: CROCUS_MAP_STYLE }));
-    map.addChild(new YMapDefaultFeaturesLayer());
+      map.addChild(new YMapDefaultSchemeLayer());
+      map.addChild(new YMapDefaultFeaturesLayer());
+
+      var pin = document.createElement('div');
+      pin.style.cssText = 'transform:translate(-50%,-100%);background:#673318;color:#F8F0DF;padding:8px 14px;border-radius:100px;font:500 13px/1.2 Montserrat,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgba(103,51,24,.28);border:1.5px solid #e0a100;cursor:pointer;';
+      pin.textContent = 'Crocus Nails';
+      map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, pin));
+    } catch (err) {
+      console.error('Ошибка инициализации карты:', err);
+    }
   }
 
   function loadYandexScript() {
@@ -1097,6 +1048,9 @@ if(ck&&!ckDone){
     var s = document.createElement('script');
     s.src = 'https://api-maps.yandex.ru/v3/?apikey=6c89e32e-7ded-4208-b63c-bb98ae499be3&lang=ru_RU';
     s.onload = initCrocusMap;
+    s.onerror = function() {
+      console.error('Яндекс Карты отклонили запрос (403 Forbidden). Проверьте вкладку Network -> Response.');
+    };
     document.body.appendChild(s);
   }
 

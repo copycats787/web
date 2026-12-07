@@ -10,6 +10,7 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" as="image" href="/pics/1.webp" fetchpriority="high">
 <style>
 :root{--t:#673318;--b:#212121;--bg:#F8F0DF;--w:#fff;--serif:Georgia,"Times New Roman",serif;--gold:#e0a100}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -27,7 +28,6 @@ header{position:sticky;top:0;z-index:20;background:rgba(248,240,223,.94);backdro
 main{padding:44px 0 72px}
 .doc{background:var(--w);border-radius:32px;padding:38px 26px;border:1px solid rgba(103,51,24,.06);box-shadow:0 12px 36px rgba(103,51,24,.04)}
 @media(min-width:760px){.doc{padding:56px 54px}}
-.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.75;margin-bottom:10px;display:block}
 h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;color:var(--t);margin-bottom:10px}
 @media(min-width:760px){h1{font-size:40px}}
 .sub{font-family:var(--serif);font-size:18px;line-height:1.4;opacity:.9;padding-bottom:24px;margin-bottom:26px;border-bottom:1px solid rgba(103,51,24,.12)}
@@ -36,10 +36,10 @@ h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;colo
 .cert-slider{margin:8px 0 0;user-select:none}
 .cert-stage{position:relative;background:var(--bg);border-radius:24px;border:1px solid rgba(103,51,24,.12);overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 @media(max-width:540px){.cert-stage{aspect-ratio:1/1}}
-.cert-track{display:flex;width:100%;height:100%;transition:transform .42s cubic-bezier(.22,1,.36,1);will-change:transform}
-.cert-slide{flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-in}
+.cert-track{display:flex;width:100%;height:100%;transition:transform .38s cubic-bezier(.22,1,.36,1);will-change:transform}
+.cert-slide{flex:0 0 100%;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-in;position:relative}
 @media(min-width:760px){.cert-slide{padding:28px}}
-.cert-slide img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 8px 24px rgba(103,51,24,.12);background:var(--w);transition:transform .25s ease}
+.cert-slide img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 8px 24px rgba(103,51,24,.12);background:var(--w);transition:transform .25s ease,opacity .25s ease}
 .cert-slide:hover img{transform:scale(1.015)}
 
 .cert-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid rgba(103,51,24,.18);background:rgba(255,255,255,.92);color:var(--t);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(103,51,24,.08);transition:background .2s,color .2s,transform .2s}
@@ -55,11 +55,11 @@ h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;colo
 .cert-caption{font-family:var(--serif);font-size:17px;line-height:1.35;color:var(--b)}
 .cert-count{font-size:13px;font-weight:500;opacity:.7;white-space:nowrap;margin-left:auto}
 
-.cert-thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) transparent}
-.cert-thumb{flex:0 0 72px;height:54px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--bg);padding:3px;cursor:pointer;opacity:.6;transition:opacity .2s,border-color .2s,transform .2s}
-.cert-thumb:hover{opacity:.9}
-.cert-thumb.is-active{opacity:1;border-color:var(--t);transform:translateY(-2px)}
-.cert-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+/* Лёгкая навигация по номерам вместо 23 тяжёлых миниатюр */
+.cert-dots{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;justify-content:center}
+.cert-dot{min-width:32px;height:32px;padding:0 8px;border-radius:100px;border:1px solid rgba(103,51,24,.18);background:transparent;color:var(--t);font-size:12px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.cert-dot:hover{border-color:var(--t);background:rgba(103,51,24,.06)}
+.cert-dot.is-active{background:var(--t);color:var(--bg);border-color:var(--t)}
 
 /* Полноэкранный просмотр с зумом (Lightbox) */
 .lightbox{position:fixed;inset:0;z-index:1000;background:rgba(24,20,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
@@ -96,7 +96,6 @@ footer a:hover{text-decoration:underline}
 <main>
   <div class="wrap">
     <article class="doc">
-      <span class="eyebrow">Квалификация</span>
       <h1>ОБУЧЕНИЕ И СЕРТИФИКАТЫ</h1>
       <p class="sub">Подтверждённая квалификация и регулярное повышение мастерства</p>
 
@@ -108,29 +107,29 @@ footer a:hover{text-decoration:underline}
           </button>
 
           <div class="cert-track" id="certTrack">
-            <div class="cert-slide" data-title=""><img src="/pics/1.webp" alt="Документ о квалификации 1" fetchpriority="high"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/2.webp" alt="Документ о квалификации 2" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/3.webp" alt="Документ о квалификации 3" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/4.webp" alt="Документ о квалификации 4" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/5.webp" alt="Документ о квалификации 5" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/6.webp" alt="Документ о квалификации 6" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/7.webp" alt="Документ о квалификации 7" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/8.webp" alt="Документ о квалификации 8" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/9.webp" alt="Документ о квалификации 9" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/10.webp" alt="Документ о квалификации 10" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/11.webp" alt="Документ о квалификации 11" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/12.webp" alt="Документ о квалификации 12" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/13.webp" alt="Документ о квалификации 13" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/14.webp" alt="Документ о квалификации 14" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/15.webp" alt="Документ о квалификации 15" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/16.webp" alt="Документ о квалификации 16" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/17.webp" alt="Документ о квалификации 17" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/18.webp" alt="Документ о квалификации 18" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/19.webp" alt="Документ о квалификации 19" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/20.webp" alt="Документ о квалификации 20" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/21.webp" alt="Документ о квалификации 21" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/22.webp" alt="Документ о квалификации 22" loading="lazy"></div>
-            <div class="cert-slide" data-title=""><img src="/pics/23.webp" alt="Документ о квалификации 23" loading="lazy"></div>
+            <div class="cert-slide" data-title=""><img src="/pics/1.webp" alt="Документ о квалификации 1" fetchpriority="high" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/2.webp" alt="Документ о квалификации 2" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/3.webp" alt="Документ о квалификации 3" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/4.webp" alt="Документ о квалификации 4" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/5.webp" alt="Документ о квалификации 5" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/6.webp" alt="Документ о квалификации 6" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/7.webp" alt="Документ о квалификации 7" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/8.webp" alt="Документ о квалификации 8" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/9.webp" alt="Документ о квалификации 9" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/10.webp" alt="Документ о квалификации 10" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/11.webp" alt="Документ о квалификации 11" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/12.webp" alt="Документ о квалификации 12" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/13.webp" alt="Документ о квалификации 13" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/14.webp" alt="Документ о квалификации 14" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/15.webp" alt="Документ о квалификации 15" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/16.webp" alt="Документ о квалификации 16" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/17.webp" alt="Документ о квалификации 17" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/18.webp" alt="Документ о квалификации 18" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/19.webp" alt="Документ о квалификации 19" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/20.webp" alt="Документ о квалификации 20" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/21.webp" alt="Документ о квалификации 21" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/22.webp" alt="Документ о квалификации 22" decoding="async"></div>
+            <div class="cert-slide" data-title=""><img data-src="/pics/23.webp" alt="Документ о квалификации 23" decoding="async"></div>
           </div>
 
           <button class="cert-nav cert-next" type="button" aria-label="Следующий сертификат">
@@ -144,7 +143,7 @@ footer a:hover{text-decoration:underline}
           <div class="cert-count" id="certCount">1 / 23</div>
         </div>
 
-        <div class="cert-thumbs" id="certThumbs" role="tablist" aria-label="Миниатюры сертификатов"></div>
+        <div class="cert-dots" id="certDots" role="tablist" aria-label="Выбор документа"></div>
       </div>
     </article>
   </div>
@@ -178,7 +177,7 @@ footer a:hover{text-decoration:underline}
 (function(){
   const track = document.getElementById('certTrack');
   const slides = Array.from(track.querySelectorAll('.cert-slide'));
-  const thumbsWrap = document.getElementById('certThumbs');
+  const dotsWrap = document.getElementById('certDots');
   const captionEl = document.getElementById('certCaption');
   const countEl = document.getElementById('certCount');
   const prevBtn = document.querySelector('.cert-prev');
@@ -196,6 +195,24 @@ footer a:hover{text-decoration:underline}
 
   if (!slides.length) return;
   let index = 0;
+
+  // Загрузка конкретного слайда по требованию
+  function loadSlide(i) {
+    const idx = (i + slides.length) % slides.length;
+    const img = slides[idx].querySelector('img');
+    if (img && img.dataset.src && !img.src) {
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+    }
+  }
+
+  // Предзагрузка текущего и соседних слайдов
+  function preloadAround(i) {
+    loadSlide(i);
+    loadSlide(i + 1);
+    loadSlide(i - 1);
+    loadSlide(i + 2);
+  }
 
   let scale = 1;
   let tx = 0;
@@ -244,15 +261,14 @@ footer a:hover{text-decoration:underline}
     resetZoom(false);
   }
 
-  const thumbs = slides.map((slide, i) => {
-    const img = slide.querySelector('img');
+  const dots = slides.map((slide, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'cert-thumb' + (i === 0 ? ' is-active' : '');
-    btn.setAttribute('aria-label', 'Показать документ ' + (i + 1));
-    btn.innerHTML = `<img src="${img.getAttribute('src')}" alt="" loading="lazy">`;
+    btn.className = 'cert-dot' + (i === 0 ? ' is-active' : '');
+    btn.textContent = String(i + 1);
+    btn.setAttribute('aria-label', 'Документ ' + (i + 1));
     btn.addEventListener('click', () => goTo(i));
-    thumbsWrap.appendChild(btn);
+    dotsWrap.appendChild(btn);
 
     slide.addEventListener('click', () => openLightbox(i));
     return btn;
@@ -260,13 +276,13 @@ footer a:hover{text-decoration:underline}
 
   function goTo(newIndex) {
     index = (newIndex + slides.length) % slides.length;
+    preloadAround(index);
     track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
     const title = slides[index].dataset.title || '';
     captionEl.textContent = title;
     captionEl.style.display = title ? 'block' : 'none';
     countEl.textContent = `${index + 1} / ${slides.length}`;
-    thumbs.forEach((t, i) => t.classList.toggle('is-active', i === index));
-    thumbs[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
     if (lightbox.classList.contains('is-open')) {
       const img = slides[index].querySelector('img');
       lightboxImg.src = img.currentSrc || img.src;

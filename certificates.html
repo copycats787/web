@@ -51,15 +51,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;colo
 
 .cert-hint{position:absolute;right:14px;bottom:12px;font-size:11px;letter-spacing:.03em;padding:4px 10px;border-radius:100px;background:rgba(255,255,255,.88);color:var(--t);border:1px solid rgba(103,51,24,.12);pointer-events:none;opacity:.85}
 
-.cert-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:16px;padding-bottom:14px;border-bottom:1px solid rgba(103,51,24,.1)}
+.cert-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:16px}
 .cert-caption{font-family:var(--serif);font-size:17px;line-height:1.35;color:var(--b)}
 .cert-count{font-size:13px;font-weight:500;opacity:.7;white-space:nowrap;margin-left:auto}
-
-/* Лёгкая навигация по номерам вместо 23 тяжёлых миниатюр */
-.cert-dots{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;justify-content:center}
-.cert-dot{min-width:32px;height:32px;padding:0 8px;border-radius:100px;border:1px solid rgba(103,51,24,.18);background:transparent;color:var(--t);font-size:12px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.cert-dot:hover{border-color:var(--t);background:rgba(103,51,24,.06)}
-.cert-dot.is-active{background:var(--t);color:var(--bg);border-color:var(--t)}
 
 /* Полноэкранный просмотр с зумом (Lightbox) */
 .lightbox{position:fixed;inset:0;z-index:1000;background:rgba(24,20,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
@@ -142,8 +136,6 @@ footer a:hover{text-decoration:underline}
           <div class="cert-caption" id="certCaption"></div>
           <div class="cert-count" id="certCount">1 / 23</div>
         </div>
-
-        <div class="cert-dots" id="certDots" role="tablist" aria-label="Выбор документа"></div>
       </div>
     </article>
   </div>
@@ -177,7 +169,6 @@ footer a:hover{text-decoration:underline}
 (function(){
   const track = document.getElementById('certTrack');
   const slides = Array.from(track.querySelectorAll('.cert-slide'));
-  const dotsWrap = document.getElementById('certDots');
   const captionEl = document.getElementById('certCaption');
   const countEl = document.getElementById('certCount');
   const prevBtn = document.querySelector('.cert-prev');
@@ -196,7 +187,6 @@ footer a:hover{text-decoration:underline}
   if (!slides.length) return;
   let index = 0;
 
-  // Загрузка конкретного слайда по требованию
   function loadSlide(i) {
     const idx = (i + slides.length) % slides.length;
     const img = slides[idx].querySelector('img');
@@ -206,7 +196,6 @@ footer a:hover{text-decoration:underline}
     }
   }
 
-  // Предзагрузка текущего и соседних слайдов
   function preloadAround(i) {
     loadSlide(i);
     loadSlide(i + 1);
@@ -261,17 +250,8 @@ footer a:hover{text-decoration:underline}
     resetZoom(false);
   }
 
-  const dots = slides.map((slide, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cert-dot' + (i === 0 ? ' is-active' : '');
-    btn.textContent = String(i + 1);
-    btn.setAttribute('aria-label', 'Документ ' + (i + 1));
-    btn.addEventListener('click', () => goTo(i));
-    dotsWrap.appendChild(btn);
-
+  slides.forEach((slide, i) => {
     slide.addEventListener('click', () => openLightbox(i));
-    return btn;
   });
 
   function goTo(newIndex) {
@@ -282,7 +262,6 @@ footer a:hover{text-decoration:underline}
     captionEl.textContent = title;
     captionEl.style.display = title ? 'block' : 'none';
     countEl.textContent = `${index + 1} / ${slides.length}`;
-    dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
     if (lightbox.classList.contains('is-open')) {
       const img = slides[index].querySelector('img');
       lightboxImg.src = img.currentSrc || img.src;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Обучение и сертификаты — Crocus Nails | Минеральные Воды</title>
-<meta name="description" content="Дипломы, свидетельства и сертификаты повышения квалификации мастера ногтевого сервиса Садовой Галины Николаевны — Crocus Nails.">
+<meta name="description" content="Дипломы, свидетельства и сертификаты повышения квалификации — Crocus Nails.">
 <link rel="canonical" href="https://crocusnails.ru/certificates.html">
 <meta name="theme-color" content="#F8F0DF">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -30,14 +30,10 @@ main{padding:44px 0 72px}
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.75;margin-bottom:10px;display:block}
 h1{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;color:var(--t);margin-bottom:10px}
 @media(min-width:760px){h1{font-size:40px}}
-.sub{font-family:var(--serif);font-size:18px;line-height:1.4;opacity:.9;margin-bottom:10px}
-.meta{font-size:13px;opacity:.65;padding-bottom:24px;margin-bottom:26px;border-bottom:1px solid rgba(103,51,24,.12)}
-h2{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.25;color:var(--b);margin:32px 0 14px}
-p{font-size:15px;margin-bottom:12px;color:#4a2613}
-p strong{color:var(--b);font-weight:600}
+.sub{font-family:var(--serif);font-size:18px;line-height:1.4;opacity:.9;padding-bottom:24px;margin-bottom:26px;border-bottom:1px solid rgba(103,51,24,.12)}
 
 /* Слайдер сертификатов */
-.cert-slider{margin:24px 0 12px;user-select:none}
+.cert-slider{margin:8px 0 0;user-select:none}
 .cert-stage{position:relative;background:var(--bg);border-radius:24px;border:1px solid rgba(103,51,24,.12);overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 @media(max-width:540px){.cert-stage{aspect-ratio:1/1}}
 .cert-track{display:flex;width:100%;height:100%;transition:transform .42s cubic-bezier(.22,1,.36,1);will-change:transform}
@@ -59,25 +55,30 @@ p strong{color:var(--b);font-weight:600}
 .cert-caption{font-family:var(--serif);font-size:17px;line-height:1.35;color:var(--b)}
 .cert-count{font-size:13px;font-weight:500;opacity:.7;white-space:nowrap}
 
-.cert-thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 6px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) transparent}
+.cert-thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) transparent}
 .cert-thumb{flex:0 0 72px;height:54px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--bg);padding:3px;cursor:pointer;opacity:.6;transition:opacity .2s,border-color .2s,transform .2s}
 .cert-thumb:hover{opacity:.9}
 .cert-thumb.is-active{opacity:1;border-color:var(--t);transform:translateY(-2px)}
 .cert-thumb img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
 
-/* Полноэкранный просмотр (Lightbox) */
-.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(33,33,33,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px}
+/* Полноэкранный просмотр с зумом (Lightbox) */
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(24,20,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .lightbox.is-open{display:flex}
-.lightbox img{max-width:94vw;max-height:88vh;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.5);object-fit:contain;background:var(--w)}
-.lightbox-close{position:fixed;top:18px;right:20px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
-.lightbox-close:hover{background:rgba(255,255,255,.25)}
+.lightbox-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.lightbox img{max-width:92vw;max-height:86vh;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.55);object-fit:contain;background:var(--w);cursor:zoom-in;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}
+.lightbox.is-zoomed img{cursor:grab}
+.lightbox.is-zoomed.is-dragging img{cursor:grabbing}
 
-/* Направления квалификации */
-.qual-list{list-style:none;margin:16px 0 8px;display:grid;gap:12px}
-@media(min-width:640px){.qual-list{grid-template-columns:1fr 1fr}}
-.qual-item{background:var(--bg);border:1px solid rgba(103,51,24,.1);border-radius:18px;padding:16px 18px}
-.qual-item strong{display:block;font-family:var(--serif);font-weight:400;font-size:17px;color:var(--b);margin-bottom:4px}
-.qual-item span{font-size:14px;color:#4a2613;line-height:1.5;display:block}
+.lightbox-controls{position:fixed;top:16px;right:18px;z-index:1010;display:flex;align-items:center;gap:8px}
+.lb-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.lb-btn:hover{background:rgba(255,255,255,.26)}
+.lb-scale{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);padding:0 10px;height:34px;border-radius:100px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;min-width:54px}
+
+.lb-nav{position:fixed;top:50%;transform:translateY(-50%);z-index:1010;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.lb-nav:hover{background:rgba(255,255,255,.26)}
+.lb-prev{left:16px}
+.lb-next{right:16px}
+@media(max-width:540px){.lb-nav{width:38px;height:38px}.lb-prev{left:10px}.lb-next{right:10px}}
 
 footer{text-align:center;font-size:13px;padding:24px 22px 36px;opacity:.75}
 footer a{text-decoration:none}
@@ -98,9 +99,6 @@ footer a:hover{text-decoration:underline}
       <span class="eyebrow">Квалификация</span>
       <h1>ОБУЧЕНИЕ И СЕРТИФИКАТЫ</h1>
       <p class="sub">Подтверждённая квалификация и регулярное повышение мастерства</p>
-      <p class="meta">Садовая Галина Николаевна · Опыт работы более 6 лет</p>
-
-      <p>В основе безопасного и эстетичного маникюра и педикюра лежит системное профильное образование. Ниже представлены дипломы, свидетельства и сертификаты о прохождении базовых курсов и программ повышения квалификации.</p>
 
       <!-- Слайдер -->
       <div class="cert-slider" id="certSlider" aria-roledescription="carousel" aria-label="Галерея сертификатов">
@@ -110,7 +108,7 @@ footer a:hover{text-decoration:underline}
           </button>
 
           <div class="cert-track" id="certTrack">
-            <!-- Слайд 1 (загружается сразу) -->
+            <!-- Слайд 1 -->
             <div class="cert-slide" data-title="Базовый курс: комбинированный маникюр и покрытие гель-лаком">
               <img src="/pics/cert-01.webp" alt="Сертификат: Базовый курс комбинированного маникюра" fetchpriority="high">
             </div>
@@ -135,7 +133,7 @@ footer a:hover{text-decoration:underline}
           <button class="cert-nav cert-next" type="button" aria-label="Следующий сертификат">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
-          <span class="cert-hint">Нажмите на документ, чтобы увеличить</span>
+          <span class="cert-hint">Нажмите, чтобы открыть и приблизить</span>
         </div>
 
         <div class="cert-bar">
@@ -145,34 +143,27 @@ footer a:hover{text-decoration:underline}
 
         <div class="cert-thumbs" id="certThumbs" role="tablist" aria-label="Миниатюры сертификатов"></div>
       </div>
-
-      <h2>КЛЮЧЕВЫЕ НАПРАВЛЕНИЯ ПОДГОТОВКИ</h2>
-      <ul class="qual-list">
-        <li class="qual-item">
-          <strong>Комбинированный и аппаратный маникюр</strong>
-          <span>Бережная обработка кутикулы и боковых валиков без пропилов и травмирования ногтевой пластины.</span>
-        </li>
-        <li class="qual-item">
-          <strong>Эстетический и комплексный педикюр</strong>
-          <span>Атравматичная обработка стоп и пальцев с учётом анатомических особенностей и состояния кожи.</span>
-        </li>
-        <li class="qual-item">
-          <strong>Подология и ортониксия</strong>
-          <span>Эстетическая обработка зоны онихолизиса, работа со сложными и деформированными ногтями, установка титановой нити.</span>
-        </li>
-        <li class="qual-item">
-          <strong>Санитарная безопасность (СП 2.1.4284-26)</strong>
-          <span>Строгое соблюдение этапов дезинфекции, предстерилизационной очистки, стерилизации инструментов и работы с одноразовыми расходниками.</span>
-        </li>
-      </ul>
     </article>
   </div>
 </main>
 
-<!-- Полноэкранный просмотр -->
+<!-- Полноэкранный просмотр с зумом -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный просмотр сертификата">
-  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
-  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-controls">
+    <span class="lb-scale" id="lbScale">100%</span>
+    <button class="lb-btn" id="lbZoomOut" type="button" aria-label="Уменьшить">−</button>
+    <button class="lb-btn" id="lbZoomIn" type="button" aria-label="Увеличить">+</button>
+    <button class="lb-btn" id="lightboxClose" type="button" aria-label="Закрыть">×</button>
+  </div>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Предыдущий документ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="lightbox-stage" id="lightboxStage">
+    <img id="lightboxImg" src="" alt="">
+  </div>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Следующий документ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
 </div>
 
 <footer>
@@ -189,14 +180,69 @@ footer a:hover{text-decoration:underline}
   const countEl = document.getElementById('certCount');
   const prevBtn = document.querySelector('.cert-prev');
   const nextBtn = document.querySelector('.cert-next');
+
   const lightbox = document.getElementById('lightbox');
+  const lightboxStage = document.getElementById('lightboxStage');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxClose = document.getElementById('lightboxClose');
+  const lbZoomIn = document.getElementById('lbZoomIn');
+  const lbZoomOut = document.getElementById('lbZoomOut');
+  const lbScale = document.getElementById('lbScale');
+  const lbPrev = document.getElementById('lbPrev');
+  const lbNext = document.getElementById('lbNext');
 
   if (!slides.length) return;
   let index = 0;
 
-  // Автогенерация миниатюр из слайдов
+  // Параметры зума
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  const MIN_SCALE = 1;
+  const MAX_SCALE = 3.5;
+
+  function applyTransform(smooth) {
+    lightboxImg.style.transition = smooth ? 'transform .22s cubic-bezier(.22,1,.36,1)' : 'none';
+    if (scale <= 1) {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+    }
+    lightboxImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+    lightbox.classList.toggle('is-zoomed', scale > 1);
+    lbScale.textContent = Math.round(scale * 100) + '%';
+  }
+
+  function resetZoom(smooth = false) {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform(smooth);
+  }
+
+  function setZoom(newScale, smooth = true) {
+    scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+    if (scale === 1) { tx = 0; ty = 0; }
+    applyTransform(smooth);
+  }
+
+  function openLightbox(i) {
+    goTo(i);
+    const img = slides[index].querySelector('img');
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    resetZoom(false);
+    lightbox.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('is-open');
+    document.body.style.overflow = '';
+    resetZoom(false);
+  }
+
+  // Миниатюры и клики по слайдам
   const thumbs = slides.map((slide, i) => {
     const img = slide.querySelector('img');
     const btn = document.createElement('button');
@@ -207,14 +253,7 @@ footer a:hover{text-decoration:underline}
     btn.addEventListener('click', () => goTo(i));
     thumbsWrap.appendChild(btn);
 
-    // Открытие в лайтбоксе по клику на слайд
-    slide.addEventListener('click', () => {
-      lightboxImg.src = img.currentSrc || img.src;
-      lightboxImg.alt = img.alt;
-      lightbox.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-    });
-
+    slide.addEventListener('click', () => openLightbox(i));
     return btn;
   });
 
@@ -225,43 +264,167 @@ footer a:hover{text-decoration:underline}
     countEl.textContent = `${index + 1} / ${slides.length}`;
     thumbs.forEach((t, i) => t.classList.toggle('is-active', i === index));
     thumbs[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    if (lightbox.classList.contains('is-open')) {
+      const img = slides[index].querySelector('img');
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt;
+      resetZoom(false);
+    }
   }
 
   prevBtn.addEventListener('click', () => goTo(index - 1));
   nextBtn.addEventListener('click', () => goTo(index + 1));
+  lbPrev.addEventListener('click', (e) => { e.stopPropagation(); goTo(index - 1); });
+  lbNext.addEventListener('click', (e) => { e.stopPropagation(); goTo(index + 1); });
 
-  // Свайпы на мобильных устройствах
-  let startX = 0;
-  let startY = 0;
+  // Кнопки управления зумом
+  lbZoomIn.addEventListener('click', (e) => { e.stopPropagation(); setZoom(scale + 0.6, true); });
+  lbZoomOut.addEventListener('click', (e) => { e.stopPropagation(); setZoom(scale - 0.6, true); });
+  lightboxClose.addEventListener('click', closeLightbox);
+
+  // Закрытие по клику на тёмный фон
+  lightboxStage.addEventListener('click', (e) => {
+    if (e.target === lightboxStage && scale === 1) closeLightbox();
+  });
+
+  // Клик по картинке для переключения зума (если не было перетаскивания)
+  let moved = false;
+  lightboxImg.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (moved) { moved = false; return; }
+    setZoom(scale > 1 ? 1 : 2.3, true);
+  });
+
+  // Зум колёсиком мыши
+  lightbox.addEventListener('wheel', (e) => {
+    if (!lightbox.classList.contains('is-open')) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+    setZoom(scale + delta, false);
+  }, { passive: false });
+
+  // Перетаскивание мышью при зуме
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let originTx = 0;
+  let originTy = 0;
+
+  lightboxImg.addEventListener('mousedown', (e) => {
+    if (scale <= 1) return;
+    e.preventDefault();
+    isDragging = true;
+    moved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    originTx = tx;
+    originTy = ty;
+    lightbox.classList.add('is-dragging');
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    tx = originTx + dx;
+    ty = originTy + dy;
+    applyTransform(false);
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    lightbox.classList.remove('is-dragging');
+  });
+
+  // Тач-жесты в лайтбоксе: щипок (pinch-to-zoom), панорамирование и свайп слайдов
+  let initialPinchDist = 0;
+  let initialPinchScale = 1;
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let lastTapTime = 0;
+
+  function getTouchDist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  lightboxStage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
+      initialPinchScale = scale;
+      moved = true;
+    } else if (e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      originTx = tx;
+      originTy = ty;
+      moved = false;
+    }
+  }, { passive: true });
+
+  lightboxStage.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && initialPinchDist > 0) {
+      e.preventDefault();
+      const dist = getTouchDist(e.touches[0], e.touches[1]);
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, initialPinchScale * (dist / initialPinchDist)));
+      applyTransform(false);
+    } else if (e.touches.length === 1 && scale > 1) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      tx = originTx + dx;
+      ty = originTy + dy;
+      applyTransform(false);
+    }
+  }, { passive: false });
+
+  lightboxStage.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) initialPinchDist = 0;
+    if (e.changedTouches.length === 1 && scale === 1 && !moved) {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      // Свайп между сертификатами при 100% масштабе
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        goTo(dx < 0 ? index + 1 : index - 1);
+        return;
+      }
+      // Двойной тап для зума
+      const now = Date.now();
+      if (now - lastTapTime < 280) {
+        setZoom(2.3, true);
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now;
+      }
+    }
+  }, { passive: true });
+
+  // Свайпы в основном слайдере
+  let sliderStartX = 0;
+  let sliderStartY = 0;
   track.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
+    sliderStartX = e.touches[0].clientX;
+    sliderStartY = e.touches[0].clientY;
   }, { passive: true });
 
   track.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
+    const dx = e.changedTouches[0].clientX - sliderStartX;
+    const dy = e.changedTouches[0].clientY - sliderStartY;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       goTo(dx < 0 ? index + 1 : index - 1);
     }
   }, { passive: true });
 
-  // Закрытие лайтбокса
-  function closeLightbox() {
-    lightbox.classList.remove('is-open');
-    document.body.style.overflow = '';
-  }
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
-  // Управление с клавиатуры
+  // Клавиатура
   document.addEventListener('keydown', (e) => {
     if (lightbox.classList.contains('is-open')) {
       if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') { goTo(index - 1); lightboxImg.src = slides[index].querySelector('img').src; }
-      if (e.key === 'ArrowRight') { goTo(index + 1); lightboxImg.src = slides[index].querySelector('img').src; }
+      if (e.key === 'ArrowLeft') goTo(index - 1);
+      if (e.key === 'ArrowRight') goTo(index + 1);
+      if (e.key === '+' || e.key === '=') setZoom(scale + 0.5, true);
+      if (e.key === '-') setZoom(scale - 0.5, true);
       return;
     }
     if (e.key === 'ArrowLeft') goTo(index - 1);

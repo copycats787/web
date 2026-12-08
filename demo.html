@@ -268,6 +268,7 @@ details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(
 .ct em{display:block;font-style:normal;font-size:14px;opacity:.7;margin-top:2px}
 .ct a{text-decoration:none;font-weight:400;color:var(--b);border-bottom:1px solid #ccc;transition:border-color .3s ease}
 .ct a:hover{border-color:var(--gold)}
+.ct-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .map{height:360px;border-radius:32px;overflow:hidden;background:#F3E8D2;position:relative;border:1px solid rgba(103,51,24,.12);box-shadow:0 12px 36px rgba(103,51,24,.05);isolation:isolate;transform:translateZ(0)}
 @keyframes cnPulse{0%{transform:translate(-50%,-50%) scale(.85);opacity:.75}70%{transform:translate(-50%,-50%) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.cn-pulse{animation:none!important;opacity:.35!important}}
@@ -607,10 +608,16 @@ footer .sep{margin:0 6px;opacity:.6}
 
 <section id="contacts"><div class="wrap two">
   <div class="rl"><span class="eyebrow">07 / Контакты</span><h2>Как со мной <em>связаться</em></h2>
-  <p class="lead">Отвечу в течение дня. По вопросам записи удобнее всего писать в WhatsApp.</p></div>
+  <p class="lead">Отвечу в течение дня. Удобнее всего написать в WhatsApp — а если мессенджер не установлен, можно отправить обычное SMS.</p></div>
   <div class="ct rl">
     <div class="ct-r"><small>Телефон</small><a href="tel:+79614604059">+7 (961) 460-40-59</a></div>
-    <div class="ct-r"><small>WhatsApp*</small><a href="https://wa.me/79614604059" target="_blank" rel="noopener">Написать сообщение</a></div>
+    <div class="ct-r">
+      <small>Сообщения</small>
+      <div class="ct-links">
+        <a href="https://wa.me/79614604059" target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <a href="sms:+79614604059?body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC.">Отправить SMS</a>
+      </div>
+    </div>
     <div class="ct-r"><small>Время работы</small><span>Пн–Вс: 08:00 – 20:00</span><em>по предварительной записи</em></div>
   </div>
 </div></section>

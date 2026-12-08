@@ -276,6 +276,14 @@ details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(
 .map-more{position:relative;z-index:1;width:100%;margin-top:20px}
 .map-more details{margin-bottom:0}
 .adr{margin-top:20px}
+.route-box{margin-top:14px;border-top:1px dashed rgba(103,51,24,.15);padding-top:16px;font-size:16px;line-height:1.6}
+.route-box p{margin:0 0 12px;border:0;padding:0;opacity:.9}
+.route-box p:last-child{margin-bottom:0}
+.route-box b{color:var(--b);font-weight:600}
+.route-photo{display:block;width:100%;max-width:560px;height:auto;border-radius:18px;margin:14px 0 16px;border:1px solid rgba(103,51,24,.12);box-shadow:0 8px 24px rgba(103,51,24,.06)}
+.route-list{list-style:none;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.route-list li{position:relative;padding-left:16px;opacity:.9}
+.route-list li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 
 /* cta */
 .cta{background:var(--b);color:var(--bg);text-align:center;padding:88px 0}
@@ -611,8 +619,21 @@ footer .sep{margin:0 6px;opacity:.6}
   <div class="rl"><span class="eyebrow">08 / Адрес</span><h2>Моя мини-студия расположена <em>здесь 🧡</em></h2></div>
   <div class="map rl" id="yandex-map"></div>
   <p class="adr">г. Минеральные Воды, ул. 50 Лет Октября 53</p>
-  <div class="rl map-more">
-    <details><summary>Как добраться?</summary><p>Здесь будет описание маршрута: как пройти от остановки или метро, где парковка, этаж и вход, ориентиры рядом.</p></details>
+<div class="rl map-more">
+    <details>
+      <summary>Как добраться?</summary>
+      <div class="route-box">
+        <p>Мини-студия находится на <b>1 этаже</b> (вход с улицы 50 Лет Октября).</p>
+        <p><b>Ориентир:</b> первая зелёная дверь справа от магазинов «Эскобар» и «Красное & Белое» (отмечена зелёным на фото ниже).</p>
+        <img class="route-photo" src="/pics/location.webp" alt="Вход в мини-студию Crocus Nails — зелёная дверь справа от магазинов Эскобар и Красное & Белое" loading="lazy">
+        <ul class="route-list">
+          <li><b>Как зайти:</b> приём по предварительной записи, поэтому дверь закрыта — когда подойдёте, я вас встречу 🧡</li>
+          <li><b>На такси:</b> 5 минут от центрального ж/д вокзала и 12 минут от международного аэропорта Минеральные Воды (в Яндекс Такси удобно сразу указать <i>Crocus Nails</i>).</li>
+          <li><b>На авто:</b> прямо перед входом расположена большая и удобная бесплатная парковка.</li>
+        </ul>
+        <p><b>Инфраструктура:</b> в паре шагов рядом работают «Пятёрочка» (внутри есть банкомат Сбербанка), «Fix Price» и «Красное & Белое».</p>
+      </div>
+    </details>
   </div>
 </div></section></div>
 

@@ -816,27 +816,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)}
 window.addEventListener('resize',function(){if(window.innerWidth>=760)menu(false)});
 var tr=document.getElementById('tr'),n=tr.children.length,i=0,t,d=document.getElementById('dots'),sx=0;
 for(var k=0;k<n;k++)d.appendChild(document.createElement('i'));
-/* Высота слайдера подстраивается под текущий отзыв.
-   Если слайдер выше места, куда вы сейчас смотрите, высота меняется мгновенно,
-   а страница тут же прокручивается на ту же величину — содержимое под ним остаётся на месте. */
+/* Фиксируем высоту слайдера отзывов по самому высокому слайду на текущей ширине экрана:
+   при ручном или автоматическом перелистывании блок и кнопки навигации остаются на месте и не прыгают. */
 function fit(){
-  var bw=sl.offsetHeight-sl.clientHeight,h=tr.children[i].offsetHeight+bw;
-  var oldB=sl.getBoundingClientRect().bottom;
-  var above=oldB<window.innerHeight*0.5;
-  if(Math.abs(sl.offsetHeight-h)<1)return;
-  sl.style.transition=above?'none':'';
-  sl.style.height=h+'px';
-  if(above){
-    var dlt=sl.getBoundingClientRect().bottom-oldB;
-    if(dlt){
-      var de=document.documentElement,sb=de.style.scrollBehavior;
-      de.style.scrollBehavior='auto';
-      window.scrollBy(0,dlt);
-      de.style.scrollBehavior=sb;
-    }
+  var bw=sl.offsetHeight-sl.clientHeight,maxH=0;
+  for(var k=0;k<n;k++){
+    var ch=tr.children[k].offsetHeight;
+    if(ch>maxH)maxH=ch;
   }
+  var h=maxH+bw;
+  if(Math.abs(sl.offsetHeight-h)<1)return;
+  sl.style.transition='none';
+  sl.style.height=h+'px';
 }
-function go(x){i=(x+n)%n;tr.style.transform='translateX('+(-100*i)+'%)';for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';fit()}
+function go(x){i=(x+n)%n;tr.style.transform='translateX('+(-100*i)+'%)';for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';}
 /* Автолистание отзывов: интервал 13 сек, работает только пока слайдер виден в центральной зоне экрана */
 var inView=!('IntersectionObserver' in window),lastScroll=0;
 window.addEventListener('scroll',function(){lastScroll=Date.now()},{passive:true});
@@ -863,7 +856,7 @@ document.getElementById('pv').onclick=function(){go(i-1);play()};
 var sl=document.getElementById('sl');
 sl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
 sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1);play()}});
-go(0);
+go(0);fit();
 if('IntersectionObserver' in window){
   /* автолистание только когда слайдер в центральной зоне экрана (отступ 15% сверху и снизу) */
   new IntersectionObserver(function(a){

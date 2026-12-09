@@ -874,15 +874,34 @@ if('IntersectionObserver' in window){
 window.addEventListener('resize',function(){fit()});window.addEventListener('load',function(){fit()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit()});
 
-/* FAQ: автозакрытие предыдущего открытого вопроса (аккордеон) */
-var faqItems=document.querySelectorAll('#faq details');
+/* FAQ: автозакрытие предыдущего вопроса без прыжка страницы + плавная доводка к открытому вопросу */
+var faqItems=[].slice.call(document.querySelectorAll('#faq details'));
 faqItems.forEach(function(item){
-  item.addEventListener('toggle',function(){
-    if(item.open){
-      faqItems.forEach(function(other){
-        if(other!==item&&other.open)other.open=false;
-      });
+  var sum=item.querySelector('summary');
+  if(!sum)return;
+  sum.addEventListener('click',function(e){
+    var prev=faqItems.find(function(o){return o!==item&&o.open});
+    if(!prev)return;
+    e.preventDefault();
+    var beforeTop=item.getBoundingClientRect().top;
+    prev.open=false;
+    item.open=true;
+    var afterTop=item.getBoundingClientRect().top;
+    var shift=afterTop-beforeTop;
+    if(shift){
+      var de=document.documentElement,sb=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto';
+      window.scrollBy(0,shift);
+      de.style.scrollBehavior=sb;
     }
+    requestAnimationFrame(function(){
+      var rect=item.getBoundingClientRect();
+      var hdr=document.querySelector('header');
+      var topPad=(hdr&&!hdr.classList.contains('off')?hdr.offsetHeight:0)+16;
+      if(rect.top<topPad||rect.bottom>window.innerHeight-20){
+        window.scrollTo({top:Math.max(0,window.scrollY+rect.top-topPad),behavior:'smooth'});
+      }
+    });
   });
 });
 

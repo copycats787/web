@@ -261,10 +261,10 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-ra
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:0 0 20px;width:20px;height:1.6em;color:var(--b);background:linear-gradient(currentColor,currentColor) center/16px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 16px no-repeat;transition:transform .3s ease,color .3s ease;transform-origin:50% 50%}
 details[open] summary:after{transform:rotate(45deg);color:var(--gold)}
-details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
 .faq-a{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
 .faq-a p{margin:0 0 12px}
 .faq-a p:last-child{margin-bottom:0}
+.faq-a .faq-note{border-top:1px dashed rgba(103,51,24,.15);padding-top:12px;margin-top:4px}
 .faq-a ul{list-style:none;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
 .faq-a li{position:relative;padding-left:16px}
 .faq-a li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
@@ -663,7 +663,7 @@ footer .sep{margin:0 6px;opacity:.6}
           <li><b>Дизайн</b> — зависит от выбранного, подробные цены указаны в блоке с услугами.</li>
           <li><b>Снятие чужого покрытия</b> — небольшая разовая доплата только при первом визите, так как на снятие незнакомого материала закладывается дополнительное время (при сложном или толстом покрытии значительное). На всех последующих визитах снятие моей работы уже бесплатное.</li>
         </ul>
-        <p>В прайсе указана базовая стартовая стоимость за комплексную процедуру, но итоговая цена может меняться. Все детали, которые требуют дополнительного внимания и работы, мы обсуждаем предметно уже на месте и корректируем стоимость строго после вашего согласия.</p>
+        <p class="faq-note">В прайсе указана базовая стартовая стоимость за комплексную процедуру, но итоговая цена может меняться. Все детали, которые требуют дополнительного внимания и работы, мы обсуждаем предметно уже на месте и корректируем стоимость строго после вашего согласия.</p>
       </div>
     </details>
     <details>

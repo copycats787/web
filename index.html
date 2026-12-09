@@ -29,8 +29,16 @@
 <style>
 :root{--t:#673318;--b:#212121;--bg:#F8F0DF;--w:#fff;--serif:Georgia,"Times New Roman",serif;--gold:#e0a100}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{overflow-anchor:none;scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) var(--bg)}
+html{overflow-anchor:none;scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-width:thin;scrollbar-color:rgba(103,51,24,.25) var(--bg);touch-action:manipulation}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--t);background:var(--w);line-height:1.6;overflow-x:hidden}
+  
+/* Полностью скрываем стандартную кнопку "Открыть Яндекс Карты" в левом нижнем углу */
+#yandex-map [class*="gotoymaps"],
+#yandex-map [class*="open-maps"]{display:none!important}
+
+/* Скрываем саму кнопку-обёртку стандартного контрола "Открыть Яндекс Карты" целиком */
+#yandex-map button.ymaps3--control-button:has(.ymaps3--open-maps-button),
+#yandex-map .ymaps3--open-maps-button{display:none!important}
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar{width:8px}
@@ -42,6 +50,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;opacity:.03;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 a{color:inherit}
+a,button,summary,[role="button"],input,select,textarea{touch-action:manipulation}
 h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1}
 em{font-style:italic}
 .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
@@ -106,7 +115,6 @@ body.menu-open .ck{z-index:15}
 .badge:hover{transform:translateY(-4px)}
 .badge b{display:block;font-family:var(--serif);font-size:18px;font-weight:400}
 .b1{left:-4px;top:34%}
-.b2{right:-4px;bottom:16%}
 
 /* marquee */
 .mq{background:var(--t);color:var(--bg);overflow:hidden;white-space:nowrap;padding:14px 0;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
@@ -132,14 +140,15 @@ body.menu-open .ck{z-index:15}
 .price-track::-webkit-scrollbar{display:none}
 .price-track .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0}
 
-.card{background:var(--w);border-radius:32px;padding:32px;border:1px solid rgba(103,51,24,.06);box-shadow:0 12px 36px rgba(103,51,24,.03);transition:transform .4s ease, box-shadow .4s ease}
+.card{background:var(--w);border-radius:32px;padding:28px 22px;border:1px solid rgba(103,51,24,.06);box-shadow:0 12px 36px rgba(103,51,24,.03);transition:transform .4s ease, box-shadow .4s ease}
+@media(min-width:760px){.card{padding:32px}}
 @media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-6px);box-shadow:0 20px 48px rgba(103,51,24,.08)}}
 .card .n{font-family:var(--serif);font-size:15px;color:var(--gold);letter-spacing:.15em}
 .card h3{font-size:25px;margin:6px 0 16px}
 .pl{list-style:none}
 .pl li{border-top:1px solid rgba(248,240,223,.8)}
-.pl .sv{display:flex;align-items:flex-start;gap:12px;width:calc(100% + 20px);margin:0 -10px;padding:12px 10px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s ease}
-.pl .sv>span{flex:1}
+.pl .sv{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:calc(100% + 16px);margin:0 -8px;padding:13px 8px;border:0;border-radius:14px;background:transparent;color:inherit;font:inherit;line-height:1.4;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s ease}
+.pl .sv>span{flex:1 1 auto;min-width:0;padding-right:4px;text-wrap:balance}
 .pl .sv.open{background:rgba(224,161,0,.16)}
 .pl .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
 .pl .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-50%,-70%) rotate(45deg);transition:transform .3s ease,color .3s ease}
@@ -184,8 +193,10 @@ body.menu-open .ck{z-index:15}
 @media(min-width:760px){.wk-cats{grid-template-columns:repeat(2,1fr);gap:18px}}
 
 .pl .sd p{font-size:14.5px;opacity:.85;padding:6px 0 14px}
-.pl b{white-space:nowrap;color:var(--b)}
-.pl small{display:block;font-size:13px;opacity:.8}
+.pl b{flex:0 0 auto;white-space:nowrap;color:var(--b);text-align:right}
+.pl small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.pl .sv>span.has-pill{text-wrap:normal}
+.pl .pill-new{display:inline-flex;align-items:center;margin-top:6px;padding:3px 10px;border-radius:100px;background:#e0a100;color:#fff;font-size:11px;font-weight:600;line-height:1.2;letter-spacing:.04em;white-space:nowrap}
 .note-wrap{display:flex;justify-content:center;margin-top:32px}
 .note{display:inline-flex;align-items:center;gap:9px;padding:10px 22px;border-radius:100px;background:var(--w);border:1px solid rgba(103,51,24,.14);box-shadow:0 8px 24px rgba(103,51,24,.04);font-size:14px;font-weight:500;color:var(--t)}
 .note::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
@@ -250,7 +261,16 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-ra
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:0 0 20px;width:20px;height:1.6em;color:var(--b);background:linear-gradient(currentColor,currentColor) center/16px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 16px no-repeat;transition:transform .3s ease,color .3s ease;transform-origin:50% 50%}
 details[open] summary:after{transform:rotate(45deg);color:var(--gold)}
-details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
+.faq-a{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
+.faq-a p{margin:0 0 12px}
+.faq-a p:last-child{margin-bottom:0}
+.faq-a .faq-note{border-top:1px dashed rgba(103,51,24,.15);padding-top:12px;margin-top:4px}
+.faq-a ul{list-style:none;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.faq-a li{position:relative;padding-left:16px}
+.faq-a li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.faq-a b{color:var(--b);font-weight:600}
+.faq-a a{color:var(--t);text-decoration:underline dashed rgba(224,161,3,.7);text-decoration-thickness:2px;text-underline-offset:4px;transition:opacity .2s}
+.faq-a a:hover{opacity:.75}
 
 /* contacts / map */
 .ct{background:var(--w);border:1px solid rgba(103,51,24,.06);border-radius:24px;padding:6px 22px;box-shadow:0 12px 36px rgba(103,51,24,.03);font-family:Montserrat,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--t)}
@@ -260,12 +280,63 @@ details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(
 .ct em{display:block;font-style:normal;font-size:14px;opacity:.7;margin-top:2px}
 .ct a{text-decoration:none;font-weight:400;color:var(--b);border-bottom:1px solid #ccc;transition:border-color .3s ease}
 .ct a:hover{border-color:var(--gold)}
-.map{height:340px;border-radius:32px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border:1px solid rgba(103,51,24,.08);box-shadow:0 12px 36px rgba(103,51,24,.03)}
+.ct-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.map{height:360px;border-radius:32px;overflow:hidden;background:#F3E8D2;position:relative;border:1px solid rgba(103,51,24,.12);box-shadow:0 12px 36px rgba(103,51,24,.05);isolation:isolate;transform:translateZ(0)}
+@keyframes cnPulse{0%{transform:translate(-50%,-50%) scale(.85);opacity:.75}70%{transform:translate(-50%,-50%) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cn-pulse{animation:none!important;opacity:.35!important}}
 .map>div{width:100%;height:100%}
 .map iframe{width:100%!important;height:100%!important;max-width:100%;border:0;display:block}
 .map-more{position:relative;z-index:1;width:100%;margin-top:20px}
 .map-more details{margin-bottom:0}
 .adr{margin-top:20px}
+.route-box{margin-top:14px;border-top:1px dashed rgba(103,51,24,.15);padding-top:16px;font-size:16px;line-height:1.6}
+.route-box p{margin:0 0 12px;border:0;padding:0;opacity:.9}
+.route-box p:last-child{margin-bottom:0}
+.route-box b{color:var(--b);font-weight:600}
+.route-list{list-style:none;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.route-list li{position:relative;padding-left:16px;opacity:.9}
+.route-list li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* Слайдер фото локации (перенесён из certificates.html с lazy-подгрузкой при раскрытии) */
+.loc-slider{margin:14px 0 18px;max-width:640px;user-select:none}
+.loc-stage{position:relative;background:var(--bg);border-radius:24px;border:1px solid rgba(103,51,24,.12);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.loc-track{display:flex;align-items:center;width:100%;transition:transform .38s cubic-bezier(.22,1,.36,1);will-change:transform}
+.loc-slide{flex:0 0 100%;width:100%;display:flex;align-items:center;justify-content:center;padding:6px;cursor:zoom-in;position:relative}
+.loc-slide img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:18px;background:var(--w);transition:transform .25s ease,opacity .25s ease}
+.loc-slide:hover img{transform:scale(1.01)}
+
+.loc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:42px;height:42px;border-radius:50%;border:1px solid rgba(103,51,24,.18);background:rgba(255,255,255,.92);color:var(--t);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(103,51,24,.08);transition:background .2s,color .2s,transform .2s}
+.loc-nav:hover{background:var(--t);color:var(--bg)}
+.loc-nav:active{transform:translateY(-50%) scale(.94)}
+.loc-prev{left:12px}
+.loc-next{right:12px}
+@media(max-width:540px){.loc-nav{width:36px;height:36px}.loc-prev{left:8px}.loc-next{right:8px}}
+
+.loc-hint{position:absolute;right:14px;bottom:12px;font-size:11px;letter-spacing:.03em;padding:4px 10px;border-radius:100px;background:rgba(255,255,255,.88);color:var(--t);border:1px solid rgba(103,51,24,.12);pointer-events:none;opacity:.85}
+
+.loc-bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:12px}
+.loc-caption{font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--b)}
+.loc-count{font-size:13px;font-weight:500;opacity:.7;white-space:nowrap;margin-left:auto}
+.loc-slider.is-single .loc-nav,.loc-slider.is-single .loc-count,.loc-lb-single{display:none!important}
+
+/* Полноэкранный просмотр локации с зумом */
+.loc-lightbox{position:fixed;inset:0;z-index:10001;background:rgba(24,20,18,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.loc-lightbox.is-open{display:flex}
+.loc-lightbox-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.loc-lightbox img{max-width:92vw;max-height:86vh;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.55);object-fit:contain;background:var(--w);cursor:zoom-in;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none}
+.loc-lightbox.is-zoomed img{cursor:grab}
+.loc-lightbox.is-zoomed.is-dragging img{cursor:grabbing}
+
+.loc-lightbox-controls{position:fixed;top:16px;right:18px;z-index:10010;display:flex;align-items:center;gap:8px}
+.loc-lb-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.loc-lb-btn:hover{background:rgba(255,255,255,.26)}
+.loc-lb-scale{font-size:12px;font-weight:500;color:rgba(255,255,255,.85);padding:0 10px;height:34px;border-radius:100px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;min-width:54px}
+
+.loc-lb-nav{position:fixed;top:50%;transform:translateY(-50%);z-index:10010;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.loc-lb-nav:hover{background:rgba(255,255,255,.26)}
+.loc-lb-prev{left:16px}
+.loc-lb-next{right:16px}
+@media(max-width:540px){.loc-lb-nav{width:38px;height:38px}.loc-lb-prev{left:10px}.loc-lb-next{right:10px}}
 
 /* cta */
 .cta{background:var(--b);color:var(--bg);text-align:center;padding:88px 0}
@@ -351,7 +422,7 @@ footer p{opacity:.65;border-top:1px solid rgba(248,240,223,.2);padding-top:24px}
  .price-track{gap:24px;padding:0 12px;margin:0}
  .price-track .card{flex:0 0 calc(50% - 12px);scroll-snap-align:start}
  .two{display:grid;grid-template-columns:1fr 1fr;gap:64px}
- .ct{padding:10px 34px}
+ .ct{padding:10px 34px;align-self:center}
  .ap-card{flex:0 0 340px;padding:36px 30px 80px}
  .ap-card h3{font-size:24px}
  .ap-dots{display:none}
@@ -390,7 +461,7 @@ footer .sep{margin:0 6px;opacity:.6}
     <nav id="nav">
       <a href="#about">Обо мне</a><a href="#price">Прайс</a><a href="#approach">Подход</a><a href="#works">Работы</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
     </nav>
-    <a class="btn hcta" href="https://wa.me/79614604059" target="_blank" rel="noopener">Записаться</a>
+    <a class="btn hcta" href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">Записаться</a>
     <button class="bg" id="bg" aria-label="Меню" aria-expanded="false"><i></i><i></i></button>
   </div>
 </header>
@@ -400,9 +471,9 @@ footer .sep{margin:0 6px;opacity:.6}
   <div class="wrap">
     <div class="tx">
       <h1>Совершенство, <em>в деталях!</em></h1>
-      <p class="lead"><i class="sparks" id="sparks" aria-hidden="true"></i><span class="shine">Премиальный маникюр и педикюр в Минеральных Водах</span>. Отдельная мини-студия, многоступенчатая стерилизация по СанПиН и бережная техника без порезов и боли</p>
+      <p class="lead"><i class="sparks" id="sparks" aria-hidden="true"></i><span class="shine">Премиальный маникюр и педикюр в Минеральных Водах</span>. Отдельная мини-студия в центре города, многоступенчатая стерилизация по СанПиН и бережная техника без порезов и боли</p>
       <div class="row">
-        <a class="btn" href="https://wa.me/79614604059" target="_blank" rel="noopener">Записаться в WhatsApp*</a>
+        <a class="btn" href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">Записаться в WhatsApp</a>
         <a class="btn o" href="tel:+79614604059">Позвонить</a>
       </div>
       <div class="stats">
@@ -414,7 +485,6 @@ footer .sep{margin:0 6px;opacity:.6}
     <div class="ph">
       <img src="/images/master.png" width="640" height="796" alt="Мастер Галина">
       <div class="badge b1">Ваш мастер<b>Галина</b></div>
-      <div class="badge b2">Запись<b>онлайн</b></div>
     </div>
   </div>
 </div>
@@ -447,13 +517,15 @@ footer .sep{margin:0 6px;opacity:.6}
   <div class="price-slider rl">
     <div class="price-track" id="priceTrack">
       <div class="card"><span class="n">I</span><h3>Маникюр</h3><ul class="pl">
+        <li><button type="button" class="sv" aria-expanded="false"><span class="has-pill">Бондирование ногтей<br><span class="pill-new">Новинка</span></span><b>2 000 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Актуальный тренд для ценителей эстетики «голых» ногтей. Бережный маникюр и глубокое восстановление пластины составом ARNELLE, возвращает природную прочность, гладкость и здоровый блеск без утяжеления гелем</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Коррекция ногтей<small>120 мин</small></span><b>2 000 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Бережная обработка кутикулы, выравнивание и укрепление ногтей стойким гелевым материалом для повышения прочности и снижения риска сколов и трещин. При необходимости выполняется нанесение цветного покрытия.</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Эстетический маникюр без покрытия<small>35 мин</small></span><b>1 200 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Бережная обработка кутикулы и боковых валиков, коррекция длины и формы натуральных ногтей. Выполняется без нанесения покрытия.</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Наращивание ногтей на типсы или формы (до тройки)<small>150 мин</small></span><b>от 2 500 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Комплексная услуга, включающая обработку кутикулы, удлинение и моделирование ногтей на типсах или формах, создание аккуратной архитектуры и выбранной формы, а также нанесение однотонного покрытия. Базовая стоимость указана для длины свободного края до тройки.</p></div></div></li></ul></div>
       
       <div class="card"><span class="n">II</span><h3>Педикюр</h3><ul class="pl">
+        <li><button type="button" class="sv" aria-expanded="false"><span class="has-pill">Smarticure 2.0 + бондирование<br><span class="pill-new">Новинка</span></span><b>3 000 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Комплексный уход для любителей естественности. Мягкая полировка стоп по технологии Smart 2.0 и бондирование ногтевой пластины (система ARNELLE). В отличие от обычной базы, тонкий кератиновый состав не утяжеляет ногти, а уплотняет их изнутри и оставляет здоровый природный блеск</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Комплексный педикюр SMART* + покрытие гель-лаком<small>120 мин</small></span><b>3 000 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Полная обработка пальцев и стоп с удалением огрубевшей кожи при помощи SMART-дисков, придание формы ногтям и нанесение стойкого покрытия гель-лаком. *Smarticure / Smart 2.0 на выбор</p></div></div></li>
-        <li><button type="button" class="sv" aria-expanded="false"><span>Эстетический педикюр с покрытием (только пальчики)<small>60 мин</small></span><b>1 800 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Обработка ногтей, кутикулы и боковых валиков аппаратной или комбинированной техникой, коррекция длины и формы ногтей. Выполняется без покрытия и без обработки стоп.</p></div></div></li>
+        <li><button type="button" class="sv" aria-expanded="false"><span>Эстетический педикюр с покрытием (только пальчики)<small>60 мин</small></span><b>2 000 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Обработка ногтей, кутикулы и боковых валиков аппаратной или комбинированной техникой, коррекция длины и формы ногтей. Выполняется без покрытия и без обработки стоп.</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Эстетический педикюр без покрытия (обработка пальчиков и пяточек)<small>60 мин</small></span><b>2 800 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Обработка ногтей, кутикулы и боковых валиков аппаратной или комбинированной техникой с обработкой стоп SMART, коррекция длины и формы ногтей. Выполняется без покрытия.</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Обработка и полировка пяток SMART<small>40 мин</small></span><b>1 500 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Аппаратная обработка пяток SMART-дисками: удаление огрубевшей кожи и полировка поверхности стоп до более гладкого и ухоженного состояния.</p></div></div></li></ul></div>
       
@@ -465,7 +537,7 @@ footer .sep{margin:0 6px;opacity:.6}
         <li><button type="button" class="sv" aria-expanded="false"><span>Стемпинг (все ногти)</span><b>200 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Перенос готового рисунка со специальной пластины при помощи штампа на один ноготь.</p></div></div></li></ul></div>
       
       <div class="card"><span class="n">IV</span><h3>Доп. услуги</h3><ul class="pl">
-        <li><button type="button" class="sv" aria-expanded="false"><span>Снятие покрытия другого мастера перед последующим покрытием<small>+15 мин</small></span><b>300 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Бережное снятие предыдущего покрытия, выполненного другим мастером, и подготовка ногтей к последующей комплексной услуге.</p></div></div></li>
+        <li><button type="button" class="sv" aria-expanded="false"><span>Снятие покрытия другого мастера перед последующим покрытием<small>+15 мин</small></span><b>400 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Бережное снятие предыдущего покрытия, выполненного другим мастером, и подготовка ногтей к последующей комплексной услуге.</p></div></div></li>
         <li><button type="button" class="sv" aria-expanded="false"><span>Ремонт 1 ногтя при комплексной услуге<small>+20 мин</small></span><b>100 ₽</b><i class="ch" aria-hidden="true"></i></button><div class="sd"><div><p>Локальное восстановление трещины, скола или повреждённого участка одного ногтя во время выполнения комплексной услуги. 1 входит бесплатно, каждый последующий +100р</p></div></div></li></ul></div>
     </div>
   </div>
@@ -580,48 +652,148 @@ footer .sep{margin:0 6px;opacity:.6}
 <div class="band"><section id="faq"><div class="wrap" style="max-width:720px">
   <div class="rl"><span class="eyebrow">06 / Часто задаваемые вопросы</span><h2>Перед <em>визитом</em></h2></div>
   <div class="rl">
-    <details><summary>Как записаться?</summary><p>Напишите в WhatsApp* или позвоните — подберём удобное время.</p></details>
-    <details><summary>Можно ли прийти впервые без подготовки?</summary><p>Конечно. Всё расскажу и подскажу на месте.</p></details>
-    <details><summary>Сколько длится процедура?</summary><p>От 30 минут до 3 часов — зависит от услуги. Точное время назову при записи.</p></details>
-    <details><summary>Что если нужно перенести запись?</summary><p>Просто предупредите заранее сообщением, и мы найдём другое время.</p></details>
+    <details name="faq">
+      <summary>От чего зависит финальная цена?</summary>
+      <div class="faq-a">
+        <p>Я за прозрачный подход! 🥰</p>
+        <p>В маникюре итоговая сумма складывается из базы и трёх параметров:</p>
+        <ul>
+          <li><b>Состояние ногтей</b> — если нужен ремонт трещин, сколов, восстановление.</li>
+          <li><b>Дизайн</b> — зависит от выбранного, подробные цены указаны в блоке с услугами.</li>
+          <li><b>Снятие чужого покрытия</b> — небольшая разовая доплата только при первом визите, так как на снятие незнакомого материала закладывается дополнительное время (при сложном или толстом покрытии значительное). На всех последующих визитах снятие моей работы уже бесплатное.</li>
+        </ul>
+        <p class="faq-note">В прайсе указана базовая стартовая стоимость за комплексную процедуру, но итоговая цена может меняться. Все детали, которые требуют дополнительного внимания и работы, мы обсуждаем предметно уже на месте и корректируем стоимость строго после вашего согласия.</p>
+      </div>
+    </details>
+    <details name="faq">
+      <summary>Сколько длится процедура?</summary>
+      <div class="faq-a">
+        <p>Обычно от 30 до 120 минут — в зависимости от выбранной услуги и дизайна. Точное ориентировочное время для каждой процедуры я указала в <a href="#price">блоке с прайсом выше</a>.</p>
+      </div>
+    </details>
+    <details name="faq">
+      <summary>Можно ли провести процедуру в тишине?</summary>
+      <div class="faq-a">
+        <p>Конечно, у меня есть формат «тихого сервиса». Я ценю личное пространство и прекрасно понимаю, что после насыщенного дня хочется просто помолчать, отдохнуть от общения или заняться своими делами в телефоне. Мы согласуем только детали процедуры, а всё остальное время я посвящу работе, не отвлекая вас разговорами.</p>
+      </div>
+    </details>
+    <details name="faq">
+      <summary>Нужна ли предоплата для записи?</summary>
+      <div class="faq-a">
+        <p>Не всегда — она требуется только в периоды высокой загруженности или при плотной записи. Небольшая предоплата служит взаимной гарантией того, что выбранное окошко закреплено строго за вами. Эта сумма полностью входит в стоимость процедуры и вычитается при итоговом расчёте.</p>
+      </div>
+    </details>
+    <details name="faq">
+      <summary>Подтверждена ли ваша квалификация обучением и сертификатами?</summary>
+      <div class="faq-a">
+        <p>Да, конечно! У меня за плечами 6 лет непрерывной практики и большая база пройденных обучений — я постоянно обновляю знания и техники. Все сертификаты размещены на сайте, ознакомиться с ними можно <a href="certificates.html">по этой ссылке</a>.</p>
+      </div>
+    </details>
   </div>
 </div></section></div>
 
 <section id="contacts"><div class="wrap two">
-  <div class="rl"><span class="eyebrow">07 / Контакты</span><h2>Как со мной <em>связаться</em></h2>
-  <p class="lead">Отвечу в течение дня. По вопросам записи удобнее всего писать в WhatsApp.</p></div>
+  <div class="rl">
+    <span class="eyebrow">07 / Контакты</span>
+    <h2>Как со мной <em>связаться</em></h2>
+    <p class="lead lead-gap">Отвечаю в течение нескольких минут, если в этот момент не на процедуре.</p>
+    <p class="lead">Удобнее всего написать в WhatsApp, а если мессенджер не установлен, можно отправить обычное SMS или позвонить 🫶🏻</p>
+  </div>
   <div class="ct rl">
     <div class="ct-r"><small>Телефон</small><a href="tel:+79614604059">+7 (961) 460-40-59</a></div>
-    <div class="ct-r"><small>WhatsApp*</small><a href="https://wa.me/79614604059" target="_blank" rel="noopener">Написать сообщение</a></div>
+    <div class="ct-r">
+      <small>Сообщения</small>
+      <div class="ct-links">
+        <a href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">Написать в WhatsApp</a>
+        <a href="sms:+79614604059?body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC.">Отправить SMS</a>
+      </div>
+    </div>
     <div class="ct-r"><small>Время работы</small><span>Пн–Вс: 08:00 – 20:00</span><em>по предварительной записи</em></div>
   </div>
 </div></section>
 
 <div class="band"><section id="map"><div class="wrap">
-  <div class="rl"><span class="eyebrow">08 / Адрес</span><h2>Моя мини-студия расположена <em>здесь 🧡</em></h2></div>
-  <!-- ВСТАВЬТЕ СЮДА КОД ВИДЖЕТА ЯНДЕКС КАРТ (iframe) вместо блока ниже; добавьте loading="lazy" -->
-  <div class="map rl">Здесь будет виджет Яндекс Карт</div>
+  <div class="rl"><span class="eyebrow">08 / Локация</span><h2>Моя мини-студия расположена <em>здесь 🧡</em></h2></div>
+  <div class="map rl" id="yandex-map"></div>
   <p class="adr">г. Минеральные Воды, ул. 50 Лет Октября 53</p>
-  <div class="rl map-more">
-    <details><summary>Как добраться?</summary><p>Здесь будет описание маршрута: как пройти от остановки или метро, где парковка, этаж и вход, ориентиры рядом.</p></details>
+<div class="rl map-more">
+    <details id="routeDetails">
+      <summary>Как добраться?</summary>
+      <div class="route-box">
+        <p>Мини-студия находится на <b>1 этаже</b></p>
+        <p><b>Ориентир:</b> первая зелёная дверь справа от магазинов «Эскобар» и «Красное & Белое» (отмечена зелёным на фото ниже).</p>
+
+        <!-- Слайдер фото локации (подгрузка строго при открытии details) -->
+        <div class="loc-slider" id="locSlider" aria-roledescription="carousel" aria-label="Фото входа в студию">
+          <div class="loc-stage">
+            <button class="loc-nav loc-prev" type="button" aria-label="Предыдущее фото">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <div class="loc-track" id="locTrack">
+              <div class="loc-slide" data-title=""><img data-src="/pics/location.webp" alt="Вход в мини-студию Crocus Nails — зелёная дверь справа от магазинов Эскобар и Красное & Белое" loading="lazy" decoding="async"></div>
+              <!-- Чтобы добавить ещё фото, просто раскомментируйте и укажите путь:
+              <div class="loc-slide" data-title="Вид с парковки"><img data-src="/pics/location-2.webp" alt="Парковка перед входом в студию Crocus Nails" loading="lazy" decoding="async"></div>
+              -->
+            </div>
+
+            <button class="loc-nav loc-next" type="button" aria-label="Следующее фото">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <span class="loc-hint">Нажмите, чтобы открыть и приблизить</span>
+          </div>
+
+          <div class="loc-bar">
+            <div class="loc-caption" id="locCaption"></div>
+            <div class="loc-count" id="locCount">1 / 1</div>
+          </div>
+        </div>
+
+        <ul class="route-list">
+          <li><b>Как зайти:</b> приём по предварительной записи, поэтому входная дверь закрыта, когда подойдёте - я открою и встречу вас 🧡</li>
+          <li><b>На такси:</b> 5 минут от центрального ж/д вокзала и 12 минут от международного аэропорта Минеральные Воды (в Яндекс Такси удобнее сразу указать <i>Crocus Nails</i>).</li>
+          <li><b>На авто:</b> прямо перед входом расположена большая и удобная бесплатная парковка.</li>
+        </ul>
+        <p><b>Инфраструктура:</b> в паре шагов рядом работают «Пятёрочка» (внутри есть банкомат Сбербанка), «Fix Price» и «Красное&Белое».</p>
+      </div>
+    </details>
   </div>
 </div></section></div>
 
 <div class="cta"><div class="wrap rl">
-  <span class="eyebrow">Ваш первый шаг</span>
+  <span class="eyebrow">ПРЕДНОВОГОДНЯЯ ЗАПИСЬ❄️</span>
   <h2>Запишитесь <em>уже сегодня</em></h2>
-  <p class="lead">Напишите коротко, что вас интересует — я отвечу и предложу удобное время.</p>
-  <div class="row"><a class="btn l" href="https://wa.me/79614604059" target="_blank" rel="noopener">Записаться в WhatsApp*</a><a class="btn lo" href="tel:+79614604059">Позвонить</a></div>
+  <p class="lead">Декабрьское расписание уже открыто, подберу для вас комфортное время визита.</p>
+  <div class="row"><a class="btn l" href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">Записаться в WhatsApp</a><a class="btn lo" href="tel:+79614604059">Позвонить</a></div>
   <p style="margin-top:18px;font-size:12px;opacity:.6">Записываясь на услуги любым способом, вы принимаете условия <a href="offer.html" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">Публичной оферты</a></p>
 </div></div>
 </main>
+
+<!-- Полноэкранный просмотр фото локации с зумом -->
+<div class="loc-lightbox" id="locLightbox" role="dialog" aria-modal="true" aria-label="Увеличенный просмотр фото локации">
+  <div class="loc-lightbox-controls">
+    <span class="loc-lb-scale" id="locLbScale">100%</span>
+    <button class="loc-lb-btn" id="locLbZoomOut" type="button" aria-label="Уменьшить">−</button>
+    <button class="loc-lb-btn" id="locLbZoomIn" type="button" aria-label="Увеличить">+</button>
+    <button class="loc-lb-btn" id="locLightboxClose" type="button" aria-label="Закрыть">×</button>
+  </div>
+  <button class="loc-lb-nav loc-lb-prev" id="locLbPrev" type="button" aria-label="Предыдущее фото">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="loc-lightbox-stage" id="locLightboxStage">
+    <img id="locLightboxImg" src="" alt="">
+  </div>
+  <button class="loc-lb-nav loc-lb-next" id="locLbNext" type="button" aria-label="Следующее фото">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
 
 <footer>
   <p>© Crocus Nails 2026 · Садовая Г. Н. (ИНН 263010707670) <span class="sep">|</span> <a href="certificates.html">Сертификаты</a> <span class="sep">|</span> <a href="offer.html" target="_blank" rel="noopener">Публичная оферта</a> <span class="sep">|</span> <a href="privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a> <span class="sep">|</span> <a href="cookies.html" target="_blank" rel="noopener">Cookies</a></p>
   <p style="border-top:0;padding-top:10px;font-size:10px;opacity:.5">* Мессенджер WhatsApp принадлежит компании Meta Platforms Inc., деятельность которой признана экстремистской и запрещена на территории Российской Федерации.</p>
 </footer>
 
-<div class="bar off"><a class="btn" href="https://wa.me/79614604059" target="_blank" rel="noopener">WhatsApp*</a><a class="btn o" href="tel:+79614604059">Позвонить</a></div>
+<div class="bar off"><a class="btn" href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">WhatsApp</a><a class="btn o" href="tel:+79614604059">Позвонить</a></div>
 
 <div class="ck" id="ck" role="dialog" aria-live="polite" aria-label="Уведомление о cookie">
   <span>Мы используем <a href="/cookies.html">cookies</a>, чтобы сделать сайт удобнее. <a class="pv" href="/privacy.html">Политика конфиденциальности</a></span>
@@ -643,41 +815,46 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)}
 window.addEventListener('resize',function(){if(window.innerWidth>=760)menu(false)});
 var tr=document.getElementById('tr'),n=tr.children.length,i=0,t,d=document.getElementById('dots'),sx=0;
 for(var k=0;k<n;k++)d.appendChild(document.createElement('i'));
-/* Высота слайдера подстраивается под текущий отзыв.
-   Если слайдер выше места, куда вы сейчас смотрите, высота меняется мгновенно,
-   а страница тут же прокручивается на ту же величину — содержимое под ним остаётся на месте. */
-function fit(){
+/* Динамическая высота слайдера под каждый отзыв с сохранением позиции нижней границы (стрелок навигации):
+   белой пустоты под короткими отзывами нет, а при перелистывании стрелки и взгляд пользователя не уезжают. */
+function fit(keepAnchor){
   var bw=sl.offsetHeight-sl.clientHeight,h=tr.children[i].offsetHeight+bw;
-  var oldB=sl.getBoundingClientRect().bottom;
-  var above=oldB<window.innerHeight*0.5;
-  if(Math.abs(sl.offsetHeight-h)<1)return;
-  sl.style.transition=above?'none':'';
+  var curH=sl.offsetHeight;
+  if(Math.abs(curH-h)<1)return;
+  var oldBottom=sl.getBoundingClientRect().bottom;
+  sl.style.transition='none';
   sl.style.height=h+'px';
-  if(above){
-    var dlt=sl.getBoundingClientRect().bottom-oldB;
-    if(dlt){
+  if(keepAnchor){
+    var newBottom=sl.getBoundingClientRect().bottom;
+    var delta=newBottom-oldBottom;
+    if(Math.abs(delta)>=1){
       var de=document.documentElement,sb=de.style.scrollBehavior;
       de.style.scrollBehavior='auto';
-      window.scrollBy(0,dlt);
+      window.scrollBy(0,delta);
       de.style.scrollBehavior=sb;
     }
   }
 }
-function go(x){i=(x+n)%n;tr.style.transform='translateX('+(-100*i)+'%)';for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';fit()}
+function go(x,keepAnchor){
+  i=(x+n)%n;
+  tr.style.transform='translateX('+(-100*i)+'%)';
+  for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';
+  fit(!!keepAnchor);
+}
 /* Автолистание отзывов: интервал 13 сек, работает только пока слайдер виден в центральной зоне экрана */
 var inView=!('IntersectionObserver' in window),lastScroll=0;
 window.addEventListener('scroll',function(){lastScroll=Date.now()},{passive:true});
 function next(){
   if(Date.now()-lastScroll<400){t=setTimeout(next,500);return}
-  go(i+1);t=setTimeout(next,13000);
+  go(i+1,true);t=setTimeout(next,13000);
 }
 function play(){
   clearTimeout(t);
   if(!inView)return;
   t=setTimeout(next,13000);
 }
-document.getElementById('nx').onclick=function(){go(i+1);play()};
-document.getElementById('pv').onclick=function(){go(i-1);play()};
+document.getElementById('nx').onclick=function(){go(i+1,true);play()};
+document.getElementById('pv').onclick=function(){go(i-1,true);play()};
 /* touch-feedback для кнопок отзывов (iOS Safari не показывает :active при быстром тапе) */
 ['pv','nx'].forEach(function(id){var el=document.getElementById(id),t0=0,tm;
   function on(){clearTimeout(tm);t0=Date.now();el.classList.add('pr')}
@@ -689,8 +866,8 @@ document.getElementById('pv').onclick=function(){go(i-1);play()};
 });
 var sl=document.getElementById('sl');
 sl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
-sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1);play()}});
-go(0);
+sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1,true);play()}});
+go(0,false);
 if('IntersectionObserver' in window){
   /* автолистание только когда слайдер в центральной зоне экрана (отступ 15% сверху и снизу) */
   new IntersectionObserver(function(a){
@@ -700,6 +877,37 @@ if('IntersectionObserver' in window){
 }else{play()}
 window.addEventListener('resize',function(){fit()});window.addEventListener('load',function(){fit()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit()});
+
+/* FAQ: автозакрытие предыдущего вопроса без прыжка страницы + плавная доводка к открытому вопросу */
+var faqItems=[].slice.call(document.querySelectorAll('#faq details'));
+faqItems.forEach(function(item){
+  var sum=item.querySelector('summary');
+  if(!sum)return;
+  sum.addEventListener('click',function(e){
+    var prev=faqItems.find(function(o){return o!==item&&o.open});
+    if(!prev)return;
+    e.preventDefault();
+    var beforeTop=item.getBoundingClientRect().top;
+    prev.open=false;
+    item.open=true;
+    var afterTop=item.getBoundingClientRect().top;
+    var shift=afterTop-beforeTop;
+    if(shift){
+      var de=document.documentElement,sb=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto';
+      window.scrollBy(0,shift);
+      de.style.scrollBehavior=sb;
+    }
+    requestAnimationFrame(function(){
+      var rect=item.getBoundingClientRect();
+      var hdr=document.querySelector('header');
+      var topPad=(hdr&&!hdr.classList.contains('off')?hdr.offsetHeight:0)+16;
+      if(rect.top<topPad||rect.bottom>window.innerHeight-20){
+        window.scrollTo({top:Math.max(0,window.scrollY+rect.top-topPad),behavior:'smooth'});
+      }
+    });
+  });
+});
 
 /* Price: раскрытие описания услуги (одна открытая в карточке), плавная анимация высоты */
 function svcSet(sd,open){
@@ -1007,6 +1215,635 @@ if(ck&&!ckDone){
     setTimeout(function(){ck.classList.remove('show')},600);
   };
 }
+})();
+</script>
+<script>
+/* Слайдер фото локации с ленивой подгрузкой строго при открытии «Как добраться?» */
+(function(){
+  var detailsEl = document.getElementById('routeDetails');
+  var sliderEl = document.getElementById('locSlider');
+  var track = document.getElementById('locTrack');
+  if (!detailsEl || !sliderEl || !track) return;
+
+  var slides = Array.from(track.querySelectorAll('.loc-slide'));
+  var captionEl = document.getElementById('locCaption');
+  var countEl = document.getElementById('locCount');
+  var prevBtn = sliderEl.querySelector('.loc-prev');
+  var nextBtn = sliderEl.querySelector('.loc-next');
+
+  var lightbox = document.getElementById('locLightbox');
+  var lightboxStage = document.getElementById('locLightboxStage');
+  var lightboxImg = document.getElementById('locLightboxImg');
+  var lightboxClose = document.getElementById('locLightboxClose');
+  var lbZoomIn = document.getElementById('locLbZoomIn');
+  var lbZoomOut = document.getElementById('locLbZoomOut');
+  var lbScale = document.getElementById('locLbScale');
+  var lbPrev = document.getElementById('locLbPrev');
+  var lbNext = document.getElementById('locLbNext');
+
+  if (!slides.length) return;
+  var index = 0;
+  var openedOnce = false;
+
+  if (slides.length === 1) {
+    sliderEl.classList.add('is-single');
+    lbPrev.classList.add('loc-lb-single');
+    lbNext.classList.add('loc-lb-single');
+  }
+
+  function loadSlide(i) {
+    var idx = (i + slides.length) % slides.length;
+    var img = slides[idx].querySelector('img');
+    if (img && img.dataset.src && !img.src) {
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+    }
+  }
+
+  function preloadAround(i) {
+    loadSlide(i);
+    if (slides.length > 1) {
+      loadSlide(i + 1);
+      loadSlide(i - 1);
+    }
+  }
+
+  var scale = 1;
+  var tx = 0;
+  var ty = 0;
+  var MIN_SCALE = 1;
+  var MAX_SCALE = 4;
+
+  function clampPan() {
+    if (scale <= 1) {
+      tx = 0;
+      ty = 0;
+      return;
+    }
+    var rect = lightboxImg.getBoundingClientRect();
+    var baseW = rect.width / scale;
+    var baseH = rect.height / scale;
+    var maxX = Math.max(0, (baseW * scale - window.innerWidth) / 2 + 40);
+    var maxY = Math.max(0, (baseH * scale - window.innerHeight) / 2 + 40);
+    tx = Math.min(maxX, Math.max(-maxX, tx));
+    ty = Math.min(maxY, Math.max(-maxY, ty));
+  }
+
+  function applyTransform(smooth) {
+    lightboxImg.style.transition = smooth ? 'transform .22s cubic-bezier(.22,1,.36,1)' : 'none';
+    if (scale <= 1) {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+    } else {
+      clampPan();
+    }
+    lightboxImg.style.transform = 'translate3d(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px, 0) scale(' + scale.toFixed(4) + ')';
+    lightbox.classList.toggle('is-zoomed', scale > 1);
+    lbScale.textContent = Math.round(scale * 100) + '%';
+  }
+
+  function resetZoom(smooth) {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform(!!smooth);
+  }
+
+  function setZoom(newScale, smooth) {
+    scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, newScale));
+    if (scale === 1) { tx = 0; ty = 0; }
+    applyTransform(smooth !== false);
+  }
+
+  function openLightbox(i) {
+    goTo(i);
+    var img = slides[index].querySelector('img');
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    resetZoom(false);
+    lightbox.classList.add('is-open');
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    resetZoom(false);
+  }
+
+  slides.forEach(function(slide, i) {
+    slide.addEventListener('click', function() { openLightbox(i); });
+  });
+
+  function goTo(newIndex) {
+    index = (newIndex + slides.length) % slides.length;
+    if (openedOnce) preloadAround(index);
+    track.style.transform = 'translate3d(-' + (index * 100) + '%, 0, 0)';
+    var title = slides[index].dataset.title || '';
+    captionEl.textContent = title;
+    captionEl.style.display = title ? 'block' : 'none';
+    countEl.textContent = (index + 1) + ' / ' + slides.length;
+    if (lightbox.classList.contains('is-open')) {
+      var img = slides[index].querySelector('img');
+      lightboxImg.src = img.currentSrc || img.src;
+      lightboxImg.alt = img.alt;
+      resetZoom(false);
+    }
+  }
+
+  goTo(0);
+
+  function onDetailsToggle() {
+    if (detailsEl.open && !openedOnce) {
+      openedOnce = true;
+      preloadAround(index);
+    }
+  }
+  detailsEl.addEventListener('toggle', onDetailsToggle);
+  if (detailsEl.open) onDetailsToggle();
+
+  prevBtn.addEventListener('click', function() { goTo(index - 1); });
+  nextBtn.addEventListener('click', function() { goTo(index + 1); });
+  lbPrev.addEventListener('click', function(e) { e.stopPropagation(); goTo(index - 1); });
+  lbNext.addEventListener('click', function(e) { e.stopPropagation(); goTo(index + 1); });
+
+  lbZoomIn.addEventListener('click', function(e) { e.stopPropagation(); setZoom(scale + 0.6, true); });
+  lbZoomOut.addEventListener('click', function(e) { e.stopPropagation(); setZoom(scale - 0.6, true); });
+  lightboxClose.addEventListener('click', closeLightbox);
+
+  lightboxStage.addEventListener('click', function(e) {
+    if (e.target === lightboxStage && scale === 1) closeLightbox();
+  });
+
+  var moved = false;
+  lightboxImg.addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (moved) { moved = false; return; }
+    setZoom(scale > 1 ? 1 : 2.3, true);
+  });
+
+  lightbox.addEventListener('wheel', function(e) {
+    if (!lightbox.classList.contains('is-open')) return;
+    e.preventDefault();
+    var delta = e.deltaY < 0 ? 0.35 : -0.35;
+    setZoom(scale + delta, false);
+  }, { passive: false });
+
+  /* Десктоп: перетаскивание мышью */
+  var isDragging = false;
+  var dragStartX = 0;
+  var dragStartY = 0;
+  var originTx = 0;
+  var originTy = 0;
+
+  lightboxImg.addEventListener('mousedown', function(e) {
+    if (scale <= 1) return;
+    e.preventDefault();
+    isDragging = true;
+    moved = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    originTx = tx;
+    originTy = ty;
+    lightbox.classList.add('is-dragging');
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (!isDragging) return;
+    var dx = e.clientX - dragStartX;
+    var dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    tx = originTx + dx;
+    ty = originTy + dy;
+    applyTransform(false);
+  });
+
+  window.addEventListener('mouseup', function() {
+    if (!isDragging) return;
+    isDragging = false;
+    lightbox.classList.remove('is-dragging');
+  });
+
+  /* Тач-жесты: плавный pinch-to-zoom от центра между пальцами без рывков */
+  var isPinching = false;
+  var initialPinchDist = 0;
+  var initialPinchScale = 1;
+  var pinchStartMidX = 0;
+  var pinchStartMidY = 0;
+  var pinchStartTx = 0;
+  var pinchStartTy = 0;
+
+  var isPanning = false;
+  var touchStartX = 0;
+  var touchStartY = 0;
+  var lastTapTime = 0;
+
+  function getTouchDist(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  function getTouchMid(t1, t2) {
+    return {
+      x: (t1.clientX + t2.clientX) / 2,
+      y: (t1.clientY + t2.clientY) / 2
+    };
+  }
+
+  lightboxStage.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      isPinching = true;
+      isPanning = false;
+      moved = true;
+      initialPinchDist = getTouchDist(e.touches[0], e.touches[1]);
+      initialPinchScale = scale;
+      var mid = getTouchMid(e.touches[0], e.touches[1]);
+      pinchStartMidX = mid.x;
+      pinchStartMidY = mid.y;
+      pinchStartTx = tx;
+      pinchStartTy = ty;
+    } else if (e.touches.length === 1) {
+      isPinching = false;
+      isPanning = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      originTx = tx;
+      originTy = ty;
+      moved = false;
+    }
+  }, { passive: false });
+
+  lightboxStage.addEventListener('touchmove', function(e) {
+    if (e.touches.length === 2 && isPinching && initialPinchDist > 0) {
+      e.preventDefault();
+      var dist = getTouchDist(e.touches[0], e.touches[1]);
+      var mid = getTouchMid(e.touches[0], e.touches[1]);
+      var nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, initialPinchScale * (dist / initialPinchDist)));
+      var ratio = nextScale / initialPinchScale;
+
+      var cx = window.innerWidth / 2;
+      var cy = window.innerHeight / 2;
+
+      /* Якорим зум ровно в точку между пальцами + учитываем смещение самой щепотки */
+      tx = (mid.x - cx) - (pinchStartMidX - cx - pinchStartTx) * ratio;
+      ty = (mid.y - cy) - (pinchStartMidY - cy - pinchStartTy) * ratio;
+      scale = nextScale;
+      applyTransform(false);
+    } else if (e.touches.length === 1 && isPanning && scale > 1) {
+      e.preventDefault();
+      var dx = e.touches[0].clientX - touchStartX;
+      var dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      tx = originTx + dx;
+      ty = originTy + dy;
+      applyTransform(false);
+    }
+  }, { passive: false });
+
+  lightboxStage.addEventListener('touchend', function(e) {
+    /* Если один палец подняли, а второй остался — переинициализируем базу для оставшегося пальца без скачка */
+    if (e.touches.length === 1) {
+      isPinching = false;
+      isPanning = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      originTx = tx;
+      originTy = ty;
+      return;
+    }
+
+    if (e.touches.length === 0) {
+      var wasPinching = isPinching;
+      isPinching = false;
+      isPanning = false;
+      initialPinchDist = 0;
+
+      if (scale < 1.04) {
+        resetZoom(true);
+      }
+
+      if (!wasPinching && e.changedTouches.length === 1 && scale === 1 && !moved) {
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        if (slides.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          goTo(dx < 0 ? index + 1 : index - 1);
+          return;
+        }
+        var now = Date.now();
+        if (now - lastTapTime < 280) {
+          setZoom(2.3, true);
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
+        }
+      }
+    }
+  }, { passive: true });
+
+  lightboxStage.addEventListener('touchcancel', function() {
+    isPinching = false;
+    isPanning = false;
+    initialPinchDist = 0;
+  }, { passive: true });
+
+  var sliderStartX = 0;
+  var sliderStartY = 0;
+  track.addEventListener('touchstart', function(e) {
+    sliderStartX = e.touches[0].clientX;
+    sliderStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  track.addEventListener('touchend', function(e) {
+    if (slides.length <= 1) return;
+    var dx = e.changedTouches[0].clientX - sliderStartX;
+    var dy = e.changedTouches[0].clientY - sliderStartY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      goTo(dx < 0 ? index + 1 : index - 1);
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', function(e) {
+    if (!lightbox.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (slides.length > 1) {
+      if (e.key === 'ArrowLeft') goTo(index - 1);
+      if (e.key === 'ArrowRight') goTo(index + 1);
+    }
+    if (e.key === '+' || e.key === '=') setZoom(scale + 0.5, true);
+    if (e.key === '-') setZoom(scale - 0.5, true);
+  });
+})();
+</script>
+<script>
+(function(){
+  var mapEl = document.getElementById('yandex-map');
+  if (!mapEl) return;
+  var mapLoaded = false;
+
+  // [Долгота, Широта]
+  var STUDIO_COORDS = [43.124698, 44.199603];
+  var WALK_PATH = [
+    [43.124618, 44.199613], // 1. от дорожки
+    [43.124637, 44.199607], // 2. промежуточная точка
+    [43.124665, 44.199600]  // 3. точка входа
+  ];
+  var ENTRANCE_COORDS = WALK_PATH[2];
+
+  async function initCrocusMap() {
+    try {
+      await ymaps3.ready;
+      var YMap = ymaps3.YMap,
+          YMapDefaultSchemeLayer = ymaps3.YMapDefaultSchemeLayer,
+          YMapDefaultFeaturesLayer = ymaps3.YMapDefaultFeaturesLayer,
+          YMapMarker = ymaps3.YMapMarker,
+          YMapFeature = ymaps3.YMapFeature,
+          YMapControls = ymaps3.YMapControls,
+          YMapControlButton = ymaps3.YMapControlButton,
+          YMapListener = ymaps3.YMapListener;
+
+      // Чистая подложка без сторонних коммерческих организаций
+      var cleanPoiTheme = [
+        {
+          tags: { any: ['poi'] },
+          stylers: { visibility: 'off' }
+        }
+      ];
+
+      var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var initialZoom = 16.5;
+
+      var map = new YMap(mapEl, {
+        location: { center: STUDIO_COORDS, zoom: initialZoom },
+        behaviors: isTouchDevice ? ['dblClick'] : ['drag', 'pinchZoom', 'dblClick']
+      });
+
+      map.addChild(new YMapDefaultSchemeLayer({ customization: cleanPoiTheme }));
+      map.addChild(new YMapDefaultFeaturesLayer());
+
+      // Защита от случайного перехвата скролла на мобильных (активация по тапу)
+      var mapActivated = !isTouchDevice;
+      var shieldEl = null;
+
+      function activateMap() {
+        if (mapActivated) return;
+        mapActivated = true;
+        map.update({ behaviors: ['drag', 'pinchZoom', 'dblClick'] });
+        if (shieldEl) {
+          shieldEl.style.opacity = '0';
+          shieldEl.style.pointerEvents = 'none';
+          setTimeout(function() {
+            if (shieldEl && shieldEl.parentNode) shieldEl.parentNode.removeChild(shieldEl);
+          }, 260);
+        }
+      }
+
+      if (isTouchDevice) {
+        shieldEl = document.createElement('div');
+        shieldEl.style.cssText = 'position:absolute;inset:0;z-index:10;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;background:transparent;touch-action:pan-y;cursor:pointer;transition:opacity .25s ease;';
+        shieldEl.innerHTML =
+          '<span style="background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:6px 14px;border-radius:100px;font:500 11.5px/1.2 Montserrat,sans-serif;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);pointer-events:none;">' +
+            'Нажмите по экрану, чтобы двигать карту' +
+          '</span>';
+        shieldEl.addEventListener('click', activateMap);
+        mapEl.appendChild(shieldEl);
+      }
+
+      // 1. Пунктирная дорожка (появляется при приближении)
+      var walkPath = new YMapFeature({
+        geometry: {
+          type: 'LineString',
+          coordinates: WALK_PATH
+        },
+        style: {
+          stroke: [
+            {
+              color: '#e0a100',
+              width: 3.5,
+              dash: [4, 7],
+              className: 'cn-path'
+            }
+          ]
+        }
+      });
+      var pathVisible = false;
+
+      // 2. Точка входа + плашка «Вход с улицы» + мини-попап с пояснением
+      var popupDismissed = false;
+      var entrancePin = document.createElement('div');
+      entrancePin.style.cssText = 'position:relative;width:0;height:0;cursor:pointer;z-index:2;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease;';
+      entrancePin.innerHTML =
+        '<span class="cn-pulse" style="position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:rgba(224,161,0,.45);animation:cnPulse 2.4s ease-out infinite;pointer-events:none;"></span>' +
+        '<span style="position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#e0a100;border:2px solid #673318;box-shadow:0 2px 6px rgba(103,51,24,.35);"></span>' +
+        '<div style="position:absolute;right:11px;top:1px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#673318;padding:4px 9px;border-radius:100px;font:500 11px/1.1 Montserrat,sans-serif;white-space:nowrap;border:1px solid rgba(103,51,24,.18);box-shadow:0 4px 12px rgba(103,51,24,.14);">' +
+          '<span>Вход с улицы</span>' +
+          '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#e0a100" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5L9.5 3.5M5 3.5H9.5V8"/></svg>' +
+        '</div>' +
+        '<div id="cnEntranceTip" style="position:absolute;left:0;top:29px;transform:translate(-50%,6px);width:248px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#673318;padding:10px 28px 10px 13px;border-radius:16px;font:400 12px/1.4 Montserrat,sans-serif;border:1px solid rgba(224,161,0,.45);box-shadow:0 10px 26px rgba(103,51,24,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,transform .28s ease;cursor:default;">' +
+          '<div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:#fff;border-left:1px solid rgba(224,161,0,.45);border-top:1px solid rgba(224,161,0,.45);"></div>' +
+          '<span>(не со двора), 1-я дверь в коммерческом здании правее от „Красного Белого“. Вход по записи: дверь закрыта, мастер вас встретит 🧡</span>' +
+          '<button type="button" id="cnTipClose" aria-label="Закрыть подсказку" style="position:absolute;top:6px;right:6px;width:20px;height:20px;border:0;background:transparent;color:#8a6a58;font-size:16px;line-height:1;cursor:pointer;padding:0;">×</button>' +
+        '</div>';
+
+      var tipEl = entrancePin.querySelector('#cnEntranceTip');
+      var tipClose = entrancePin.querySelector('#cnTipClose');
+
+      function setTipVisible(show) {
+        if (!tipEl) return;
+        tipEl.style.opacity = show ? '1' : '0';
+        tipEl.style.visibility = show ? 'visible' : 'hidden';
+        tipEl.style.pointerEvents = show ? 'auto' : 'none';
+        tipEl.style.transform = show ? 'translate(-50%,0)' : 'translate(-50%,6px)';
+      }
+
+      function updateDetailByZoom(zoom) {
+        var showDetails = zoom >= 17.6;
+        entrancePin.style.opacity = showDetails ? '1' : '0';
+        entrancePin.style.visibility = showDetails ? 'visible' : 'hidden';
+        entrancePin.style.pointerEvents = showDetails ? 'auto' : 'none';
+
+        if (showDetails && !pathVisible) {
+          map.addChild(walkPath);
+          pathVisible = true;
+        } else if (!showDetails && pathVisible) {
+          map.removeChild(walkPath);
+          pathVisible = false;
+        }
+
+        if (zoom >= 18.2) {
+          if (!popupDismissed) setTipVisible(true);
+        } else {
+          popupDismissed = false;
+          setTipVisible(false);
+        }
+      }
+
+      tipClose.onclick = function(e) {
+        e.stopPropagation();
+        popupDismissed = true;
+        setTipVisible(false);
+      };
+
+      tipEl.onclick = function(e) {
+        e.stopPropagation();
+      };
+
+      function focusEntrance() {
+        activateMap();
+        popupDismissed = false;
+        map.update({ location: { center: ENTRANCE_COORDS, zoom: 19.2, duration: 450 } });
+        updateDetailByZoom(19.2);
+        if (typeof ym === 'function') {
+          ym(114810192, 'reachGoal', 'map_entrance_click');
+        }
+      }
+
+      entrancePin.onclick = focusEntrance;
+      map.addChild(new YMapMarker({ coordinates: ENTRANCE_COORDS }, entrancePin));
+
+      // 3. Главный пин студии с хвостиком и пульсацией
+      var studioPin = document.createElement('div');
+      studioPin.style.cssText = 'position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3;padding-bottom:4px;';
+      studioPin.innerHTML =
+        '<div style="background:#673318;color:#F8F0DF;padding:7px 14px;border-radius:100px;font:500 13px/1.2 Montserrat,sans-serif;white-space:nowrap;box-shadow:0 8px 20px rgba(103,51,24,.28);border:1.5px solid #e0a100;">Crocus Nails</div>' +
+        '<div style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #e0a100;margin-top:-1px;"></div>' +
+        '<span class="cn-pulse" style="position:absolute;left:50%;bottom:2px;width:14px;height:14px;border-radius:50%;background:rgba(103,51,24,.35);animation:cnPulse 2.8s ease-out infinite;pointer-events:none;"></span>';
+      studioPin.onclick = focusEntrance;
+      map.addChild(new YMapMarker({ coordinates: STUDIO_COORDS }, studioPin));
+
+      // Слушатель изменения масштаба
+      map.addChild(new YMapListener({
+        onUpdate: function(obj) {
+          if (!obj || !obj.location) return;
+          updateDetailByZoom(obj.location.zoom);
+        }
+      }));
+
+      // 4. Минималистичные кнопки зума + кнопка возврата к студии
+      var zoomControls = new YMapControls({ position: 'right' });
+      var btnCss = 'width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;border:1px solid rgba(103,51,24,.16);font:400 19px/1 sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(103,51,24,.1);display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent;';
+
+      var zoomIn = document.createElement('button');
+      zoomIn.type = 'button';
+      zoomIn.setAttribute('aria-label', 'Приблизить');
+      zoomIn.textContent = '+';
+      zoomIn.style.cssText = btnCss;
+      zoomIn.onclick = function() {
+        activateMap();
+        map.update({ location: { zoom: Math.min(20.5, map.zoom + 1), duration: 250 } });
+      };
+
+      var zoomOut = document.createElement('button');
+      zoomOut.type = 'button';
+      zoomOut.setAttribute('aria-label', 'Отдалить');
+      zoomOut.textContent = '−';
+      zoomOut.style.cssText = btnCss;
+      zoomOut.onclick = function() {
+        activateMap();
+        map.update({ location: { zoom: Math.max(11, map.zoom - 1), duration: 250 } });
+      };
+
+      var recenterBtn = document.createElement('button');
+      recenterBtn.type = 'button';
+      recenterBtn.setAttribute('aria-label', 'Вернуться к студии');
+      recenterBtn.style.cssText = btnCss + 'margin-top:4px;';
+      recenterBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+      recenterBtn.onclick = function() {
+        activateMap();
+        popupDismissed = false;
+        map.update({ location: { center: STUDIO_COORDS, zoom: initialZoom, duration: 400 } });
+        updateDetailByZoom(initialZoom);
+      };
+
+      zoomControls.addChild(new YMapControlButton({ element: zoomIn }));
+      zoomControls.addChild(new YMapControlButton({ element: zoomOut }));
+      zoomControls.addChild(new YMapControlButton({ element: recenterBtn }));
+      map.addChild(zoomControls);
+
+      // 5. Кнопка «Построить маршрут» напрямую в левом нижнем углу контейнера карты
+      var routeLink = document.createElement('a');
+      routeLink.href = 'https://yandex.ru/maps/?rtext=~' + ENTRANCE_COORDS[1] + ',' + ENTRANCE_COORDS[0];
+      routeLink.target = '_blank';
+      routeLink.rel = 'noopener';
+      routeLink.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:12;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#673318;padding:8px 14px;border-radius:100px;font:500 12px/1.2 Montserrat,sans-serif;text-decoration:none;border:1px solid rgba(103,51,24,.16);box-shadow:0 4px 14px rgba(103,51,24,.12);';
+      routeLink.innerHTML =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="rgba(229,57,53,.14)" stroke="#e53935" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>' +
+        '<span>Построить маршрут</span>';
+      routeLink.onclick = function() {
+        if (typeof ym === 'function') {
+          ym(114810192, 'reachGoal', 'map_route_click');
+        }
+      };
+      mapEl.appendChild(routeLink);
+
+    } catch (err) {
+      console.error('Ошибка инициализации карты:', err);
+    }
+  }
+
+  function loadYandexScript() {
+    if (mapLoaded) return;
+    mapLoaded = true;
+    var s = document.createElement('script');
+    s.src = 'https://api-maps.yandex.ru/v3/?apikey=6c89e32e-7ded-4208-b63c-bb98ae499be3&lang=ru_RU';
+    s.onload = initCrocusMap;
+    s.onerror = function() {
+      console.error('Яндекс Карты отклонили запрос (403 Forbidden). Проверьте вкладку Network -> Response.');
+    };
+    document.body.appendChild(s);
+  }
+
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) {
+        loadYandexScript();
+        obs.disconnect();
+      }
+    }, { rootMargin: '300px' });
+    obs.observe(mapEl);
+  } else {
+    loadYandexScript();
+  }
 })();
 </script>
 </body>

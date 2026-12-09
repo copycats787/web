@@ -262,6 +262,15 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:0 0 20px;width:20px;height:1.6em;color:var(--b);background:linear-gradient(currentColor,currentColor) center/16px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 16px no-repeat;transition:transform .3s ease,color .3s ease;transform-origin:50% 50%}
 details[open] summary:after{transform:rotate(45deg);color:var(--gold)}
 details p{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
+.faq-a{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
+.faq-a p{margin:0 0 12px}
+.faq-a p:last-child{margin-bottom:0}
+.faq-a ul{list-style:none;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.faq-a li{position:relative;padding-left:16px}
+.faq-a li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.faq-a b{color:var(--b);font-weight:600}
+.faq-a a{color:var(--t);text-decoration:underline dashed rgba(224,161,3,.7);text-decoration-thickness:2px;text-underline-offset:4px;transition:opacity .2s}
+.faq-a a:hover{opacity:.75}
 
 /* contacts / map */
 .ct{background:var(--w);border:1px solid rgba(103,51,24,.06);border-radius:24px;padding:6px 22px;box-shadow:0 12px 36px rgba(103,51,24,.03);font-family:Montserrat,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5;color:var(--t)}
@@ -644,10 +653,43 @@ footer .sep{margin:0 6px;opacity:.6}
 <div class="band"><section id="faq"><div class="wrap" style="max-width:720px">
   <div class="rl"><span class="eyebrow">06 / Часто задаваемые вопросы</span><h2>Перед <em>визитом</em></h2></div>
   <div class="rl">
-    <details><summary>Как записаться?</summary><p>Напишите в WhatsApp* или позвоните — подберём удобное время.</p></details>
-    <details><summary>Можно ли прийти впервые без подготовки?</summary><p>Конечно. Всё расскажу и подскажу на месте.</p></details>
-    <details><summary>Сколько длится процедура?</summary><p>От 30 минут до 3 часов — зависит от услуги. Точное время назову при записи.</p></details>
-    <details><summary>Что если нужно перенести запись?</summary><p>Просто предупредите заранее сообщением, и мы найдём другое время.</p></details>
+    <details>
+      <summary>От чего зависит финальная цена?</summary>
+      <div class="faq-a">
+        <p>Я за прозрачный подход! 🥰</p>
+        <p>В маникюре итоговая сумма складывается из базы и трёх параметров:</p>
+        <ul>
+          <li><b>Состояние ногтей</b> — если нужен ремонт трещин, сколов, восстановление.</li>
+          <li><b>Дизайн</b> — зависит от выбранного, подробные цены указаны в блоке с услугами.</li>
+          <li><b>Снятие чужого покрытия</b> — небольшая разовая доплата только при первом визите, так как на снятие незнакомого материала закладывается дополнительное время (при сложном или толстом покрытии значительное). На всех последующих визитах снятие моей работы уже бесплатное.</li>
+        </ul>
+        <p>В прайсе указана базовая стартовая стоимость за комплексную процедуру, но итоговая цена может меняться. Все детали, которые требуют дополнительного внимания и работы, мы обсуждаем предметно уже на месте и корректируем стоимость строго после вашего согласия.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Сколько длится процедура?</summary>
+      <div class="faq-a">
+        <p>Обычно от 30 до 120 минут — в зависимости от выбранной услуги и дизайна. Точное ориентировочное время для каждой процедуры я указала в <a href="#price">блоке с прайсом выше</a>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Можно ли провести процедуру в тишине?</summary>
+      <div class="faq-a">
+        <p>Конечно, у меня есть формат «тихого сервиса». Я ценю личное пространство и прекрасно понимаю, что после насыщенного дня хочется просто помолчать, отдохнуть от общения или заняться своими делами в телефоне. Мы согласуем только детали процедуры, а всё остальное время я посвящу работе, не отвлекая вас разговорами.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Нужна ли предоплата для записи?</summary>
+      <div class="faq-a">
+        <p>Не всегда — она требуется только в периоды высокой загруженности или при плотной записи. Небольшая предоплата служит взаимной гарантией того, что выбранное окошко закреплено строго за вами. Эта сумма полностью входит в стоимость процедуры и вычитается при итоговом расчёте.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Подтверждена ли ваша квалификация обучением и сертификатами?</summary>
+      <div class="faq-a">
+        <p>Да, конечно! У меня за плечами 6 лет непрерывной практики и большая база пройденных обучений — я постоянно обновляю знания и техники. Все сертификаты размещены на сайте, ознакомиться с ними можно <a href="certificates.html">по этой ссылке</a>.</p>
+      </div>
+    </details>
   </div>
 </div></section></div>
 

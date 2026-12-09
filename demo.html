@@ -816,34 +816,46 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)}
 window.addEventListener('resize',function(){if(window.innerWidth>=760)menu(false)});
 var tr=document.getElementById('tr'),n=tr.children.length,i=0,t,d=document.getElementById('dots'),sx=0;
 for(var k=0;k<n;k++)d.appendChild(document.createElement('i'));
-/* Фиксируем высоту слайдера отзывов по самому высокому слайду на текущей ширине экрана:
-   при ручном или автоматическом перелистывании блок и кнопки навигации остаются на месте и не прыгают. */
-function fit(){
-  var bw=sl.offsetHeight-sl.clientHeight,maxH=0;
-  for(var k=0;k<n;k++){
-    var ch=tr.children[k].offsetHeight;
-    if(ch>maxH)maxH=ch;
-  }
-  var h=maxH+bw;
-  if(Math.abs(sl.offsetHeight-h)<1)return;
+/* Динамическая высота слайдера под каждый отзыв с сохранением позиции нижней границы (стрелок навигации):
+   белой пустоты под короткими отзывами нет, а при перелистывании стрелки и взгляд пользователя не уезжают. */
+function fit(keepAnchor){
+  var bw=sl.offsetHeight-sl.clientHeight,h=tr.children[i].offsetHeight+bw;
+  var curH=sl.offsetHeight;
+  if(Math.abs(curH-h)<1)return;
+  var oldBottom=sl.getBoundingClientRect().bottom;
   sl.style.transition='none';
   sl.style.height=h+'px';
+  if(keepAnchor){
+    var newBottom=sl.getBoundingClientRect().bottom;
+    var delta=newBottom-oldBottom;
+    if(Math.abs(delta)>=1){
+      var de=document.documentElement,sb=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto';
+      window.scrollBy(0,delta);
+      de.style.scrollBehavior=sb;
+    }
+  }
 }
-function go(x){i=(x+n)%n;tr.style.transform='translateX('+(-100*i)+'%)';for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';}
+function go(x,keepAnchor){
+  i=(x+n)%n;
+  tr.style.transform='translateX('+(-100*i)+'%)';
+  for(var k=0;k<n;k++)d.children[k].className=k===i?'a':'';
+  fit(!!keepAnchor);
+}
 /* Автолистание отзывов: интервал 13 сек, работает только пока слайдер виден в центральной зоне экрана */
 var inView=!('IntersectionObserver' in window),lastScroll=0;
 window.addEventListener('scroll',function(){lastScroll=Date.now()},{passive:true});
 function next(){
   if(Date.now()-lastScroll<400){t=setTimeout(next,500);return}
-  go(i+1);t=setTimeout(next,13000);
+  go(i+1,true);t=setTimeout(next,13000);
 }
 function play(){
   clearTimeout(t);
   if(!inView)return;
   t=setTimeout(next,13000);
 }
-document.getElementById('nx').onclick=function(){go(i+1);play()};
-document.getElementById('pv').onclick=function(){go(i-1);play()};
+document.getElementById('nx').onclick=function(){go(i+1,true);play()};
+document.getElementById('pv').onclick=function(){go(i-1,true);play()};
 /* touch-feedback для кнопок отзывов (iOS Safari не показывает :active при быстром тапе) */
 ['pv','nx'].forEach(function(id){var el=document.getElementById(id),t0=0,tm;
   function on(){clearTimeout(tm);t0=Date.now();el.classList.add('pr')}
@@ -855,8 +867,8 @@ document.getElementById('pv').onclick=function(){go(i-1);play()};
 });
 var sl=document.getElementById('sl');
 sl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
-sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1);play()}});
-go(0);fit();
+sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1,true);play()}});
+go(0,false);
 if('IntersectionObserver' in window){
   /* автолистание только когда слайдер в центральной зоне экрана (отступ 15% сверху и снизу) */
   new IntersectionObserver(function(a){

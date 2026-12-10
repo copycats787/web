@@ -796,8 +796,13 @@ function play(){
   if(!inView)return;
   t=setTimeout(next,13000);
 }
-document.getElementById('nx').onclick=function(){go(i+1,true);play()};
-document.getElementById('pv').onclick=function(){go(i-1,true);play()};
+function trackReview(method,dir){
+  if(typeof ym==='function'){
+    ym(114810192,'reachGoal','reviews_slide',{method:method,dir:dir,slide:i+1});
+  }
+}
+document.getElementById('nx').onclick=function(){go(i+1,true);play();trackReview('button','next')};
+document.getElementById('pv').onclick=function(){go(i-1,true);play();trackReview('button','prev')};
 /* touch-feedback для кнопок отзывов (iOS Safari не показывает :active при быстром тапе) */
 ['pv','nx'].forEach(function(id){var el=document.getElementById(id),t0=0,tm;
   function on(){clearTimeout(tm);t0=Date.now();el.classList.add('pr')}
@@ -809,7 +814,15 @@ document.getElementById('pv').onclick=function(){go(i-1,true);play()};
 });
 var sl=document.getElementById('sl');
 sl.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
-sl.addEventListener('touchend',function(e){var x=e.changedTouches[0].clientX-sx;if(Math.abs(x)>40){go(x<0?i+1:i-1,true);play()}});
+sl.addEventListener('touchend',function(e){
+  var x=e.changedTouches[0].clientX-sx;
+  if(Math.abs(x)>40){
+    var dir=x<0?'next':'prev';
+    go(x<0?i+1:i-1,true);
+    play();
+    trackReview('swipe',dir);
+  }
+});
 go(0,false);
 if('IntersectionObserver' in window){
   /* автолистание только когда слайдер в центральной зоне экрана (отступ 15% сверху и снизу) */

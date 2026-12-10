@@ -379,8 +379,8 @@ footer p{opacity:.65;border-top:1px solid rgba(248,240,223,.2);padding-top:24px}
   filter:drop-shadow(0 0 3px rgba(224,161,0,.55));
 }
 /* 3s — длительность одной линии (чем больше, тем медленнее); 2s — пауза до старта «Позвонить» */
-.bar.nudge .btn::after{animation:lap 3s linear 1 both}
-.bar.nudge .btn:nth-child(2)::after{animation-delay:2s}
+.bar.nudge .btn::after{animation:lap 5s linear 1 both}
+.bar.nudge .btn:nth-child(2)::after{animation-delay:4s}
 @keyframes lap{
   0%{--lh:0deg;--lt:0deg;opacity:0;animation-timing-function:ease-in}
   6%{opacity:1}
@@ -1040,7 +1040,7 @@ if(bar){
   var nudge=function(){
     if(bar.classList.contains('off')||document.hidden)return;
     bar.classList.remove('nudge');void bar.offsetWidth;bar.classList.add('nudge');
-    clearTimeout(nudgeT);nudgeT=setTimeout(function(){bar.classList.remove('nudge')},5200);
+    clearTimeout(nudgeT);nudgeT=setTimeout(function(){bar.classList.remove('nudge')},10000);
   };
   var NUDGE_START=5000,NUDGE_EVERY=5000;
   setTimeout(function(){nudge();setInterval(nudge,NUDGE_EVERY)},NUDGE_START);

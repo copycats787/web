@@ -937,7 +937,15 @@ if(pTabs&&pTrack){
        var tabScroll=pb[idx].offsetLeft - (pTabs.offsetWidth/2) + (pb[idx].offsetWidth/2);
        pTabs.scrollTo({left:tabScroll, behavior:'smooth'});
     }
-    if(changed)fitPrice(true);
+    if(changed){
+      fitPrice(true);
+      clearTimeout(window._pYmT);
+      window._pYmT=setTimeout(function(){
+        if(typeof ym==='function'&&pb[idx]){
+          ym(114810192,'reachGoal','price_tab_switch',{tab:pb[idx].textContent.trim()});
+        }
+      },350);
+    }
   }
 
   /* блокировка скролл-синхронизации на время программной прокрутки по клику на вкладку:
@@ -1165,7 +1173,7 @@ document.addEventListener('click', function(e) {
     ym(114810192, 'reachGoal', 'price_service_open', { service: svcName });
   }
 
-  // 3. Переключение вкладок прайса (Маникюр / Педикюр / Дизайн / Доп. услуги)
+ // 3. Переключение вкладок прайса (Маникюр / Педикюр / Дизайн / Доп. услуги)
   var tabBtn = e.target.closest('#priceTabs button');
   if (tabBtn) {
     ym(114810192, 'reachGoal', 'price_tab_switch', { tab: tabBtn.textContent.trim() });

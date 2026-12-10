@@ -22,10 +22,42 @@
 <meta property="og:url" content="https://crocusnails.ru/">
 <meta property="og:image" content="https://crocusnails.ru/images/master.png">
 
+<!-- Приоритет предзагрузки главного LCP-изображения первого экрана -->
+<link rel="preload" as="image" href="/images/master.png" fetchpriority="high">
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&subset=cyrillic&display=swap">
+<!-- Асинхронная загрузка Google Fonts без блокировки отрисовки первого экрана -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&subset=cyrillic&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&subset=cyrillic&display=swap"></noscript>
+
 <script>document.documentElement.className='js';window.addEventListener('touchstart',function(){document.documentElement.classList.add('touch')},{once:true,passive:true})</script>
+
+<!-- Broux: инициализируется первым до всех остальных скриптов -->
+<script>
+  (function () {
+    window.__BROUX_USER_ID__ = "o1s56hyt";
+    var script = document.createElement('script');
+    script.src = 'https://broux.ru/public/tracker/main.js';
+    script.async = true;
+    document.head.appendChild(script);
+  })();
+</script>
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114810192', 'ym');
+
+    ym(114810192, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114810192" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
 <style>
 :root{--t:#673318;--b:#212121;--bg:#F8F0DF;--w:#fff;--serif:Georgia,"Times New Roman",serif;--gold:#e0a100}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -439,31 +471,6 @@ footer p a{color:inherit;text-decoration:none;transition:opacity .2s}
 footer p a:hover{text-decoration:underline;text-underline-offset:3px}
 footer .sep{margin:0 6px;opacity:.6}
 </style>
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114810192', 'ym');
-
-    ym(114810192, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/114810192" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
-
-<!-- Broux: воспроизведение сессий с маскированием данных в браузере. Данные хранятся в РФ (152-ФЗ).
-     Что собирается: https://broux.ru/ai-install/ -->
-<script>
-  (function () {
-    window.__BROUX_USER_ID__ = "o1s56hyt";
-    var script = document.createElement('script');
-    script.src = 'https://broux.ru/public/tracker/main.js';
-    script.async = true;
-    document.head.appendChild(script);
-  })();
-</script>
 </head>
 <body>
 
@@ -495,7 +502,7 @@ footer .sep{margin:0 6px;opacity:.6}
       </div>
     </div>
     <div class="ph">
-      <img src="/images/master.png" width="640" height="796" alt="Мастер Галина">
+      <img src="/images/master.png" width="640" height="796" alt="Мастер Галина" fetchpriority="high" decoding="sync">
       <div class="badge b1">Ваш мастер<b>Галина</b></div>
     </div>
   </div>
@@ -655,7 +662,7 @@ footer .sep{margin:0 6px;opacity:.6}
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">И</div><div><b>Иванна</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Мне понравилось обслуживание. Большое спасибо Галине. Небольшой кабинет, со вкусом оформлен интерьер. Все чисто. Главное отношение к клиенту. Внимательно, аккуратно, комформтно, профессионально и очень душевно. Вот так могу описать впечатления после первого визита. И еще со мной остались два маленьких презента от Галины, весьма приятных и полезных. Однозначно рекомендую и сама буду обращаться.</p></div>
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">И</div><div><b>Инкогнито</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Замечательный мастер! Педикюр на высшем уровне. Ни на секундочку не было больно💫Большое спасибо за качественную работу и прекрасный сервис💖</p></div>
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">О</div><div><b>Ольга</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Великолепный специалист, была по случаю, чтоб отдохнуть зашла на педикюр. Очень довольна и общением и работой! Смело рекомендую!!!</p></div>
-    <div class="rv"><div class="q">“</div><div class="who"><div class="av">А</div><div><b>Алена</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Хочу выразить огромную благодарность мастеру Галине! Очень высокий уровень профессионализма и внимания к деталям. Работа выполняется аккуратно, без спешки, с использованием качественных материалов. Особо хочу отметить стерильность инструментов - это очень важный момент для меня. В результате получился маникюр, который радует глаз - ни сколов, ни отслоек. Педикюр тоже сделан безупречно . Рекомендую всем, кто ценит качество и приятную атмосферу!</p></div>
+    <div class="rv"><div class="q">“</div><div class="who"><div class="av">А</div><div><b>Алена</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Хочу выразить огромную благодарность мастеру Галине! Очень высокий уровень профессионазма и внимания к деталям. Работа выполняется аккуратно, без спешки, с использованием качественных материалов. Особо хочу отметить стерильность инструментов - это очень важный момент для меня. В результате получился маникюр, который радует глаз - ни сколов, ни отслоек. Педикюр тоже сделан безупречно . Рекомендую всем, кто ценит качество и приятную атмосферу!</p></div>
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">Ю</div><div><b>Юлия</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Отличный мастер! Хожу уже не один год! Всегда все аккуратно и чисто и в плане работы и в плане рабочего места . Рекомендую!</p></div>
   </div></div>
   <div class="nav2"><button id="pv" aria-label="Назад">‹</button><div class="dots" id="dots"></div><button id="nx" aria-label="Вперёд">›</button></div>

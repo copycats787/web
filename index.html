@@ -1126,6 +1126,71 @@ if(ck&&!ckDone){
     setTimeout(function(){ck.classList.remove('show')},600);
   };
 }
+
+/* Трекинг целей Яндекс Метрики (114810192) */
+document.addEventListener('click', function(e) {
+  if (typeof ym !== 'function') return;
+
+  // 1. Клики по ссылкам (WhatsApp, Телефон, SMS, Отзывы Яндекс, Сертификаты)
+  var link = e.target.closest('a');
+  if (link) {
+    var href = link.getAttribute('href') || '';
+    var place = link.closest('header') ? 'header' :
+                link.closest('.hero') ? 'hero' :
+                link.closest('#contacts') ? 'contacts' :
+                link.closest('.cta') ? 'bottom_cta' :
+                link.closest('.bar') ? 'sticky_bar' :
+                link.closest('#faq') ? 'faq' :
+                link.closest('#about') ? 'about' :
+                link.closest('footer') ? 'footer' : 'other';
+
+    if (href.indexOf('wa.me') !== -1) {
+      ym(114810192, 'reachGoal', 'click_whatsapp', { place: place });
+    } else if (href.indexOf('tel:') === 0) {
+      ym(114810192, 'reachGoal', 'click_phone', { place: place });
+    } else if (href.indexOf('sms:') === 0) {
+      ym(114810192, 'reachGoal', 'click_sms');
+    } else if (href.indexOf('yandex.ru/maps') !== -1 && link.closest('#reviews')) {
+      ym(114810192, 'reachGoal', 'reviews_yandex_click');
+    } else if (href.indexOf('certificates') !== -1) {
+      ym(114810192, 'reachGoal', 'certs_click', { place: place });
+    }
+  }
+
+  // 2. Раскрытие услуги в прайсе (срабатывает только при открытии карточки)
+  var svcBtn = e.target.closest('.pl .sv');
+  if (svcBtn && svcBtn.classList.contains('open')) {
+    var svcSpan = svcBtn.querySelector('span');
+    var svcName = svcSpan ? svcSpan.childNodes[0].textContent.trim() : '';
+    ym(114810192, 'reachGoal', 'price_service_open', { service: svcName });
+  }
+
+  // 3. Переключение вкладок прайса (Маникюр / Педикюр / Дизайн / Доп. услуги)
+  var tabBtn = e.target.closest('#priceTabs button');
+  if (tabBtn) {
+    ym(114810192, 'reachGoal', 'price_tab_switch', { tab: tabBtn.textContent.trim() });
+  }
+});
+
+// 4. Раскрытие вопросов FAQ (вспомогательная цель для анализа возражений)
+document.querySelectorAll('#faq details').forEach(function(det) {
+  det.addEventListener('toggle', function() {
+    if (det.open && typeof ym === 'function') {
+      var sum = det.querySelector('summary');
+      ym(114810192, 'reachGoal', 'faq_open', { question: sum ? sum.textContent.trim() : '' });
+    }
+  });
+});
+
+// 5. Открытие блока «Как добраться?»
+var routeDet = document.getElementById('routeDetails');
+if (routeDet) {
+  routeDet.addEventListener('toggle', function() {
+    if (routeDet.open && typeof ym === 'function') {
+      ym(114810192, 'reachGoal', 'route_details_open');
+    }
+  });
+}
 })();
 </script>
 <script>

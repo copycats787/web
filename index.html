@@ -1042,7 +1042,7 @@ if(bar){
     bar.classList.remove('nudge');void bar.offsetWidth;bar.classList.add('nudge');
     clearTimeout(nudgeT);nudgeT=setTimeout(function(){bar.classList.remove('nudge')},10200);
   };
-  var NUDGE_START=5000,NUDGE_EVERY=5000;
+  var NUDGE_START=5000,NUDGE_EVERY=12000;
   setTimeout(function(){nudge();setInterval(nudge,NUDGE_EVERY)},NUDGE_START);
 }
 

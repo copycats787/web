@@ -194,36 +194,6 @@ body.menu-open .ck{z-index:15}
 .price-track .card{transition:transform .4s ease,box-shadow .4s ease,opacity var(--pd) var(--pe)}
 @media(max-width:759px){.price-track.fx .card:not(.is-on){opacity:.45}}
 @media(prefers-reduced-motion:reduce){.price-slider{--pd:.01s}}
-/* works */
-.wk-cats{display:grid;grid-template-columns:1fr;gap:12px}
-.wkc{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;border:1px solid rgba(103,51,24,.04);border-radius:24px;background:var(--w);box-shadow:0 8px 24px rgba(103,51,24,.02);color:var(--t);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .3s ease,box-shadow .3s ease}
-.wkc:active{background:#fbf6ea}
-.wkc-t{display:flex;flex-direction:column;gap:4px}
-.wkc-t b{font-family:var(--serif);font-weight:400;font-size:20px}
-.wkc-t small{font-size:13px;opacity:.7}
-.wkc .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
-.wkc .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-70%,-50%) rotate(-45deg)}
-@media(hover:hover) and (pointer:fine){.wkc:hover{box-shadow:0 12px 28px rgba(103,51,24,.08)}}
-.wph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#f3e8d1,#e8d9bb);color:rgba(103,51,24,.45)}
-.wk:nth-child(3n+2) .wph{background:linear-gradient(160deg,#f6ecd8,#e9dcc0)}
-.wk:nth-child(3n) .wph{background:linear-gradient(120deg,#efe2c6,#e4d3b0)}
-.wph small{font-size:12px;letter-spacing:.08em}
-@keyframes wkIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
-.lb{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(33,24,18,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .25s ease}
-.lb[hidden]{display:none}
-.lb.on{opacity:1}
-.lb-top{width:100%;margin-bottom:2px;max-width:560px;display:flex;justify-content:space-between;align-items:center;color:#fff}
-.lb-cnt{font-size:14px;letter-spacing:.12em;opacity:.8}
-.lb-desc{box-sizing:border-box;width:100%;max-width:560px;min-height:5.6em;margin:14px 0 0;padding:12px 16px;font-size:16px;line-height:1.6;text-align:center;color:rgba(255,255,255,.92);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.lb-x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:26px;line-height:1;cursor:pointer}
-.lb-stage{flex:0 1 auto;width:100%;max-width:560px;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0 0;touch-action:pan-y}
-.lb-stage>*{width:min(100%,calc((100vh - 340px)*.8));width:min(100%,calc((100dvh - 340px)*.8));max-height:none;aspect-ratio:4/5;border-radius:22px;overflow:hidden;position:relative;object-fit:cover;animation:wkIn .3s ease both}
-.lb-stage .wph{position:relative;height:auto}
-.lb-nav{margin-top:auto;padding-top:14px;width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;color:#fff}
-.lb-nav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.lb-cap{font-family:var(--serif);font-size:22px;color:#fff}
-@media(min-width:760px){.wk-cats{grid-template-columns:repeat(2,1fr);gap:18px}}
-
 .pl .sd p{font-size:14.5px;opacity:.85;padding:6px 0 14px}
 .pl b{flex:0 0 auto;white-space:nowrap;color:var(--b);text-align:right}
 .pl small{display:block;font-size:13px;opacity:.75;margin-top:4px}
@@ -478,7 +448,7 @@ footer .sep{margin:0 6px;opacity:.6}
   <div class="wrap hd">
     <a class="logo" href="#home" aria-label="Crocus Nails">Crocus <span>Nails</span></a>
     <nav id="nav">
-      <a href="#about">Обо мне</a><a href="#price">Прайс</a><a href="#approach">Подход</a><a href="#works">Работы</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
+      <a href="#about">Обо мне</a><a href="#approach">Подход</a><a href="#price">Прайс</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
     </nav>
     <a class="btn hcta" href="https://wa.me/79614604059?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%93%D0%B0%D0%BB%D0%B8%D0%BD%D0%B0!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B8%D1%91%D0%BC." target="_blank" rel="noopener">Записаться</a>
     <button class="bg" id="bg" aria-label="Меню" aria-expanded="false"><i></i><i></i></button>
@@ -521,8 +491,49 @@ footer .sep{margin:0 6px;opacity:.6}
   </div>
 </div></section>
 
+<section id="approach"><div class="wrap">
+  <div class="rl"><span class="eyebrow">02 / Мой подход</span><h2>Аккуратно <em>Бережно, с вниманием</em></h2></div>
+
+  <div class="ap rl">
+    <div class="ap-stage">
+    <div class="ap-track" id="apTrack">
+
+      <article class="ap-card" style="--img:url('/images/approach-2.webp')">
+        <span class="ap-num">01</span>
+        <h3>Безопасность и чистота</h3>
+        <p>После каждого клиента инструменты проходят дезинфекцию, глубокую очистку в УЗ-мойке и стерилизацию в сухожаре «ГП-10 МО» (сертифицирован по СанПин)</p>
+      </article>
+
+      <article class="ap-card" style="--img:url('/images/approach-3.webp')">
+        <span class="ap-num">02</span>
+        <h3>Качественные материалы</h3>
+        <p>Работаю на проверенных материалах от ARNELLE, большой выбор укрепляющих гелей и палитра из более 100 оттенков MYLOVE</p>
+      </article>
+
+      <article class="ap-card" style="--img:url('/images/approach-4.webp')">
+        <span class="ap-num">03</span>
+        <h3>Полный Релакс</h3>
+        <p>Профессиональное педикюрное кресло Madison «Сириус» — настраивается под вас для комфортного отдыха во время процедуры</p>
+      </article>
+
+      <article class="ap-card" style="--img:url('/images/approach-5.webp')">
+        <span class="ap-num">04</span>
+        <h3>ОДНОРАЗОВЫЕ МАТЕРИАЛЫ</h3>
+        <p>Все расходники (пилки, бафы, палочки, сменные файлы) индивидуальны для каждого клиента и утилизируются сразу после приёма.</p>
+      </article>
+
+    </div>
+    <div class="ap-dots" id="apDots"></div>
+    </div>
+    <div class="ap-nav">
+      <button id="apPrev" aria-label="Назад">‹</button>
+      <button id="apNext" aria-label="Вперёд">›</button>
+    </div>
+  </div>
+</div></section>
+
 <div class="band"><section id="price"><div class="wrap">
-  <div class="rl"><span class="eyebrow">02 / Услуги и цены</span>
+  <div class="rl"><span class="eyebrow">03 / Услуги и цены</span>
   <h2><em>Прозрачный</em> прайс-лист</h2>
   <p class="lead">Нажмите на любую услугу, чтобы узнать детали процедуры. Финальная цена зависит от длины, состояния ногтей и дизайна.</p></div>
   
@@ -564,97 +575,8 @@ footer .sep{margin:0 6px;opacity:.6}
   <div class="note-wrap rl"><p class="note">Цены актуальны на Декабрь 2026</p></div>
 </div></section></div>
 
-<section id="approach"><div class="wrap">
-  <div class="rl"><span class="eyebrow">03 / Мой подход</span><h2>Аккуратно <em>Бережно, с вниманием</em></h2></div>
-
-  <div class="ap rl">
-    <div class="ap-stage">
-    <div class="ap-track" id="apTrack">
-
-      <article class="ap-card" style="--img:url('/images/approach-2.webp')">
-        <span class="ap-num">01</span>
-        <h3>Безопасность и чистота</h3>
-        <p>После каждого клиента инструменты проходят дезинфекцию, глубокую очистку в УЗ-мойке и стерилизацию в сухожаре «ГП-10 МО» (сертифицирован по СанПин)</p>
-      </article>
-
-      <article class="ap-card" style="--img:url('/images/approach-3.webp')">
-        <span class="ap-num">02</span>
-        <h3>Качественные материалы</h3>
-        <p>Работаю на проверенных материалах от ARNELLE, большой выбор укрепляющих гелей и палитра из более 100 оттенков MYLOVE</p>
-      </article>
-
-      <article class="ap-card" style="--img:url('/images/approach-4.webp')">
-        <span class="ap-num">03</span>
-        <h3>Полный Релакс</h3>
-        <p>Профессиональное педикюрное кресло Madison «Сириус» — настраивается под вас для комфортного отдыха во время процедуры</p>
-      </article>
-
-      <article class="ap-card" style="--img:url('/images/approach-5.webp')">
-        <span class="ap-num">04</span>
-        <h3>ОДНОРАЗОВЫЕ МАТЕРИАЛЫ</h3>
-        <p>Все расходники (пилки, бафы, палочки, сменные файлы) индивидуальны для каждого клиента и утилизируются сразу после приёма.</p>
-      </article>
-
-    </div>
-    <div class="ap-dots" id="apDots"></div>
-    </div>
-    <div class="ap-nav">
-      <button id="apPrev" aria-label="Назад">‹</button>
-      <button id="apNext" aria-label="Вперёд">›</button>
-    </div>
-  </div>
-</div></section>
-
-<div class="band"><section id="works"><div class="wrap">
-  <div class="rl"><span class="eyebrow">04 / Работы</span>
-  <h2>Примеры <em>моих работ</em></h2>
-  <p class="lead">Нажмите на категорию, чтобы посмотреть фото.</p></div>
-
-  <div class="wk-cats rl" id="wkCats">
-    <button type="button" class="wkc" data-cat="0"><span class="wkc-t"><b>Основные услуги</b><small>6 фото</small></span><i class="ch" aria-hidden="true"></i></button>
-    <button type="button" class="wkc" data-cat="1"><span class="wkc-t"><b>Покрытие и дизайн</b><small>6 фото</small></span><i class="ch" aria-hidden="true"></i></button>
-    <button type="button" class="wkc" data-cat="2"><span class="wkc-t"><b>Премиум</b><small>6 фото</small></span><i class="ch" aria-hidden="true"></i></button>
-    <button type="button" class="wkc" data-cat="3"><span class="wkc-t"><b>Дополнительно</b><small>6 фото</small></span><i class="ch" aria-hidden="true"></i></button>
-  </div>
-
-  <!-- Фото: замените заглушку <span class="wph">…</span> на <img src="…" alt="…"> -->
-  <div id="wkData" hidden>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 1</small></span></div>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 2</small></span></div>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 3</small></span></div>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 4</small></span></div>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 5</small></span></div>
-    <div class="wk" data-cat="0" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 6</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 1</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 2</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 3</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 4</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 5</small></span></div>
-    <div class="wk" data-cat="1" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 6</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 1</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 2</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 3</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 4</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 5</small></span></div>
-    <div class="wk" data-cat="2" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 6</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 1</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 2</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 3</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 4</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 5</small></span></div>
-    <div class="wk" data-cat="3" data-desc="Описание услуги: пара слов о работе."><span class="wph"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></svg><small>Фото 6</small></span></div>
-  </div>
-</div></section></div>
-
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр работ" hidden>
-  <div class="lb-top"><span class="lb-cap" id="lbCap"></span><button type="button" class="lb-x" id="lbX" aria-label="Закрыть">×</button></div>
-  <div class="lb-stage" id="lbStage"></div>
-  <p class="lb-desc" id="lbDesc"></p>
-  <div class="lb-nav"><button type="button" id="lbPrev" aria-label="Назад">‹</button><span class="lb-cnt" id="lbCnt"></span><button type="button" id="lbNext" aria-label="Вперёд">›</button></div>
-</div>
-
 <section id="reviews"><div class="wrap" style="max-width:640px">
-  <div class="rl"><span class="eyebrow">05 / <a class="ym-link" href="https://yandex.ru/maps/-/CXD65DZ~" target="_blank" rel="noopener">Отзывы из Яндекс Карт</a></span><h2>Когда хочется <em>вернуться снова</em></h2></div>
+  <div class="rl"><span class="eyebrow">04 / <a class="ym-link" href="https://yandex.ru/maps/-/CXD65DZ~" target="_blank" rel="noopener">Отзывы из Яндекс Карт</a></span><h2>Когда хочется <em>вернуться снова</em></h2></div>
   <div class="sl rl" id="sl"><div class="tr" id="tr">
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">Т</div><div><b>Татьяна</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Первый раз побывала у Галины, все очень понравилось, работа была сделана очень качественно, каждый ноготок проверила, очистила, решила проблему с вросшими углами! Приятный мастер, вопросы, уточнения, рекомендации, обустроенный кабинет, музыка - все супееер, видна любовь к делу и профессионализм🔥 Обязательно буду записываться еще и рекомендовать!!😍</p></div>
     <div class="rv"><div class="q">“</div><div class="who"><div class="av">С</div><div><b>Светлана</b><span class="st">★★★★★</span> <small>Яндекс Карты</small></div></div><p>Галина, профессионал своего дела. Была на маникюре и педикюре, осталась очень довольна результатом работы. Очень рекомендую!!!</p></div>
@@ -669,7 +591,7 @@ footer .sep{margin:0 6px;opacity:.6}
 </div></section>
 
 <div class="band"><section id="faq"><div class="wrap" style="max-width:720px">
-  <div class="rl"><span class="eyebrow">06 / Часто задаваемые вопросы</span><h2>Перед <em>визитом</em></h2></div>
+  <div class="rl"><span class="eyebrow">05 / Часто задаваемые вопросы</span><h2>Перед <em>визитом</em></h2></div>
   <div class="rl">
     <details name="faq">
       <summary>От чего зависит финальная цена?</summary>
@@ -713,7 +635,7 @@ footer .sep{margin:0 6px;opacity:.6}
 
 <section id="contacts"><div class="wrap two">
   <div class="rl">
-    <span class="eyebrow">07 / Контакты</span>
+    <span class="eyebrow">06 / Контакты</span>
     <h2>Как со мной <em>связаться</em></h2>
     <p class="lead lead-gap">Отвечаю в течение нескольких минут, если в этот момент не на процедуре.</p>
     <p class="lead">Удобнее всего написать в WhatsApp, а если мессенджер не установлен, можно отправить обычное SMS или позвонить 🫶🏻</p>
@@ -732,7 +654,7 @@ footer .sep{margin:0 6px;opacity:.6}
 </div></section>
 
 <div class="band"><section id="map"><div class="wrap">
-  <div class="rl"><span class="eyebrow">08 / Локация</span><h2>Моя мини-студия расположена <em>здесь 🧡</em></h2></div>
+  <div class="rl"><span class="eyebrow">07 / Локация</span><h2>Моя мини-студия расположена <em>здесь 🧡</em></h2></div>
   <div class="map rl" id="yandex-map"></div>
   <p class="adr">г. Минеральные Воды, ул. 50 Лет Октября 53</p>
 <div class="rl map-more">
@@ -963,38 +885,6 @@ document.querySelectorAll('.pl .sv').forEach(function(btn){
     if(window.priceFit)window.priceFit(); /* высота слайдера стартует в том же кадре и с той же кривой, что и описание */
   });
 });
-/* Works: категории -> полноэкранный просмотр */
-(function(){
-  var cats=document.getElementById('wkCats'),data=document.getElementById('wkData'),lb=document.getElementById('lb');
-  if(!cats||!data||!lb)return;
-  var tiles=[].slice.call(data.querySelectorAll('.wk')),stage=document.getElementById('lbStage'),
-      cnt=document.getElementById('lbCnt'),cap=document.getElementById('lbCap'),desc=document.getElementById('lbDesc'),list=[],idx=0,last=null,name='';
-  function render(){
-    stage.innerHTML='';
-    stage.appendChild(list[idx].querySelector('img,.wph').cloneNode(true));
-    cnt.textContent=(idx+1)+' / '+list.length;cap.textContent=name;desc.textContent=list[idx].dataset.desc||'';
-  }
-  function open(btn){
-    var c=btn.dataset.cat;list=tiles.filter(function(t){return t.dataset.cat===c});
-    idx=0;last=btn;name=btn.querySelector('b').textContent;render();
-    lb.hidden=false;lb.offsetHeight;lb.classList.add('on');
-    document.documentElement.style.overflow='hidden';document.getElementById('lbX').focus();
-  }
-  function close(){
-    lb.classList.remove('on');document.documentElement.style.overflow='';
-    setTimeout(function(){lb.hidden=true},250);if(last)last.focus();
-  }
-  function go(d){idx=(idx+d+list.length)%list.length;render()}
-  [].slice.call(cats.querySelectorAll('.wkc')).forEach(function(b){b.addEventListener('click',function(){open(b)})});
-  document.getElementById('lbX').addEventListener('click',close);
-  document.getElementById('lbPrev').addEventListener('click',function(){go(-1)});
-  document.getElementById('lbNext').addEventListener('click',function(){go(1)});
-  lb.addEventListener('click',function(e){if(e.target===lb||e.target===stage)close()});
-  document.addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
-  var x0=null;
-  stage.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
-  stage.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)go(dx<0?1:-1)});
-})();
 /* Price slider logic */
 var pTabs=document.getElementById('priceTabs');
 var pTrack=document.getElementById('priceTrack');

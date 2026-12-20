@@ -264,6 +264,13 @@ summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-ra
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:0 0 20px;width:20px;height:1.6em;color:var(--b);background:linear-gradient(currentColor,currentColor) center/16px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 16px no-repeat;transition:transform .3s ease,color .3s ease;transform-origin:50% 50%}
 details[open] summary:after{transform:rotate(45deg);color:var(--gold)}
+/* Плавный аккордеон для FAQ и «Как добраться?» (единая кривая с прайсом) */
+.acc-body{height:0;overflow:hidden;visibility:hidden;transition:height .44s cubic-bezier(.4,0,.2,1),visibility 0s linear .44s}
+.acc-body.open{visibility:visible;transition:height .44s cubic-bezier(.4,0,.2,1),visibility 0s}
+.acc-body>div{opacity:0;transform:translate3d(0,-6px,0);transition:opacity .28s ease,transform .44s cubic-bezier(.4,0,.2,1);will-change:opacity,transform}
+.acc-body.open>div{opacity:1;transform:translate3d(0,0,0);transition-delay:.06s}
+@media(prefers-reduced-motion:reduce){.acc-body,.acc-body>div{transition:none!important}}
+
 .faq-a{margin-top:14px;opacity:.85;font-size:16px;border-top:1px dashed rgba(103,51,24,.15);padding-top:14px}
 .faq-a p{margin:0 0 12px}
 .faq-a p:last-child{margin-bottom:0}
@@ -844,36 +851,123 @@ if('IntersectionObserver' in window){
 window.addEventListener('resize',function(){fit()});window.addEventListener('load',function(){fit()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit()});
 
-/* FAQ: автозакрытие предыдущего вопроса без прыжка страницы + плавная доводка к открытому вопросу */
-var faqItems=[].slice.call(document.querySelectorAll('#faq details'));
-faqItems.forEach(function(item){
-  var sum=item.querySelector('summary');
-  if(!sum)return;
-  sum.addEventListener('click',function(e){
-    var prev=faqItems.find(function(o){return o!==item&&o.open});
-    if(!prev)return;
-    e.preventDefault();
-    var beforeTop=item.getBoundingClientRect().top;
-    prev.open=false;
-    item.open=true;
-    var afterTop=item.getBoundingClientRect().top;
-    var shift=afterTop-beforeTop;
-    if(shift){
-      var de=document.documentElement,sb=de.style.scrollBehavior;
-      de.style.scrollBehavior='auto';
-      window.scrollBy(0,shift);
-      de.style.scrollBehavior=sb;
-    }
-    requestAnimationFrame(function(){
-      var rect=item.getBoundingClientRect();
-      var hdr=document.querySelector('header');
-      var topPad=(hdr&&!hdr.classList.contains('off')?hdr.offsetHeight:0)+16;
-      if(rect.top<topPad||rect.bottom>window.innerHeight-20){
-        window.scrollTo({top:Math.max(0,window.scrollY+rect.top-topPad),behavior:'smooth'});
+/* Плавный аккордеон для FAQ и «Как добраться?» (аналогично прайсу) */
+(function(){
+  function wrapDetailsContent(det){
+    var sum=det.querySelector('summary');
+    if(!sum)return null;
+    var body=det.querySelector('.acc-body');
+    if(!body){
+      body=document.createElement('div');
+      body.className='acc-body';
+      var inner=document.createElement('div');
+      var node=sum.nextSibling;
+      while(node){
+        var next=node.nextSibling;
+        inner.appendChild(node);
+        node=next;
       }
+      body.appendChild(inner);
+      det.appendChild(body);
+    }
+    if(det.open){
+      body.classList.add('open');
+      body.style.height='auto';
+    }
+    return body;
+  }
+
+  function animateDetails(det,open,onDone){
+    var body=wrapDetailsContent(det);
+    if(!body)return;
+    if(body._t){body.removeEventListener('transitionend',body._t);body._t=null}
+    clearTimeout(body._tt);
+
+    if(open){
+      var wasOpen=det.open;
+      det.open=true;
+      if(!wasOpen)det.dispatchEvent(new Event('toggle'));
+      var from=body.getBoundingClientRect().height;
+      body.style.height='auto';
+      var to=body.getBoundingClientRect().height;
+      body.style.height=from+'px';
+      body.offsetHeight;
+      body.classList.add('open');
+      body.offsetHeight;
+      body.style.height=to+'px';
+      body._t=function(ev){
+        if(ev.target!==body||ev.propertyName!=='height')return;
+        body.style.height='auto';
+        body.removeEventListener('transitionend',body._t);
+        body._t=null;
+        if(onDone)onDone();
+      };
+      body.addEventListener('transitionend',body._t);
+      body._tt=setTimeout(function(){
+        if(det.open)body.style.height='auto';
+        if(onDone)onDone();
+      },520);
+    }else{
+      var curH=body.getBoundingClientRect().height;
+      body.style.height=curH+'px';
+      body.offsetHeight;
+      body.classList.remove('open');
+      body.style.height='0px';
+      body._t=function(ev){
+        if(ev.target!==body||ev.propertyName!=='height')return;
+        det.open=false;
+        det.dispatchEvent(new Event('toggle'));
+        body.removeEventListener('transitionend',body._t);
+        body._t=null;
+        if(onDone)onDone();
+      };
+      body.addEventListener('transitionend',body._t);
+      body._tt=setTimeout(function(){
+        if(!body.classList.contains('open')){
+          det.open=false;
+          det.dispatchEvent(new Event('toggle'));
+        }
+        if(onDone)onDone();
+      },520);
+    }
+  }
+
+  var faqItems=[].slice.call(document.querySelectorAll('#faq details'));
+  faqItems.forEach(function(item){
+    wrapDetailsContent(item);
+    var sum=item.querySelector('summary');
+    if(!sum)return;
+    sum.addEventListener('click',function(e){
+      e.preventDefault();
+      var willOpen=!item.open;
+      var prev=willOpen?faqItems.find(function(o){return o!==item&&o.open}):null;
+      if(prev){
+        animateDetails(prev,false);
+      }
+      animateDetails(item,willOpen,function(){
+        if(!willOpen)return;
+        var rect=item.getBoundingClientRect();
+        var hdr=document.querySelector('header');
+        var topPad=(hdr&&!hdr.classList.contains('off')?hdr.offsetHeight:0)+16;
+        if(rect.top<topPad||rect.bottom>window.innerHeight-20){
+          window.scrollTo({top:Math.max(0,window.scrollY+rect.top-topPad),behavior:'smooth'});
+        }
+      });
     });
   });
-});
+
+  var routeDetEl=document.getElementById('routeDetails');
+  if(routeDetEl){
+    wrapDetailsContent(routeDetEl);
+    var rSum=routeDetEl.querySelector('summary');
+    if(rSum){
+      rSum.addEventListener('click',function(e){
+        e.preventDefault();
+        animateDetails(routeDetEl,!routeDetEl.open);
+      });
+    }
+  }
+})();
 
 /* Price: раскрытие описания услуги (одна открытая в карточке), плавная анимация высоты */
 function svcSet(sd,open){

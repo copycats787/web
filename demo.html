@@ -376,11 +376,11 @@ footer p{opacity:.65;border-top:1px solid rgba(248,240,223,.2);padding-top:24px}
 .fab.is-open .fab-main .ico-close{opacity:1;transform:rotate(0) scale(1)}
 /* Выразительное, плавное «дыхание» (как мягкий пульс сердца) с тёплым золотистым ореолом */
 .fab-main::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle,rgba(224,161,0,.48) 38%,rgba(224,161,0,0) 72%);pointer-events:none;opacity:0;z-index:-1}
-.fab:not(.is-open) .fab-main{animation:fabBreath 3.0s ease-in-out infinite}
-.fab:not(.is-open) .fab-main::before{animation:fabHalo 3.0s ease-in-out infinite}
+.fab:not(.is-open) .fab-main{animation:fabBreath 4.2s ease-in-out infinite}
+.fab:not(.is-open) .fab-main::before{animation:fabHalo 4.2s ease-in-out infinite}
 .fab.is-open .fab-main::before{animation:none;opacity:0}
-@keyframes fabHalo{0%,100%{transform:scale(.95);opacity:.15}45%{transform:scale(1.52);opacity:.78}100%{transform:scale(.95);opacity:.15}}
-@keyframes fabBreath{0%,100%{transform:scale(1);box-shadow:0 8px 22px rgba(103,51,24,.32)}45%{transform:scale(1.09);box-shadow:0 12px 32px rgba(103,51,24,.44),0 0 22px 4px rgba(224,161,0,.42)}100%{transform:scale(1);box-shadow:0 8px 22px rgba(103,51,24,.32)}}
+@keyframes fabHalo{0%,100%{transform:scale(.95);opacity:.15}50%{transform:scale(1.52);opacity:.78}}
+@keyframes fabBreath{0%,100%{transform:scale(1);box-shadow:0 8px 22px rgba(103,51,24,.32)}50%{transform:scale(1.09);box-shadow:0 12px 32px rgba(103,51,24,.44),0 0 22px 4px rgba(224,161,0,.42)}}
 @media(prefers-reduced-motion:reduce){.fab-main,.fab-main::before{animation:none!important;opacity:0}.fab,.fab-item,.fab-main{transition:none}}
 
 /* cookie banner */

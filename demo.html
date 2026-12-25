@@ -894,9 +894,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
     clearTimeout(body._tt);
 
     if(open){
-      var wasOpen=det.open;
       det.open=true;
-      if(!wasOpen)det.dispatchEvent(new Event('toggle'));
       var from=body.getBoundingClientRect().height;
       body.style.height='auto';
       var to=body.getBoundingClientRect().height;
@@ -926,7 +924,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
       body._t=function(ev){
         if(ev.target!==body||ev.propertyName!=='height')return;
         det.open=false;
-        det.dispatchEvent(new Event('toggle'));
         body.removeEventListener('transitionend',body._t);
         body._t=null;
         if(onDone)onDone();
@@ -935,7 +932,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
       body._tt=setTimeout(function(){
         if(!body.classList.contains('open')){
           det.open=false;
-          det.dispatchEvent(new Event('toggle'));
         }
         if(onDone)onDone();
       },520);
@@ -1247,7 +1243,8 @@ if(fab&&fabBtn){
     setFabOpen(false);
   });
   fabMenu.addEventListener('click',function(e){
-    if(e.target.closest('a'))setFabOpen(false);
+    var el=e.target&&e.target.nodeType===1?e.target:(e.target?e.target.parentElement:null);
+    if(el&&el.closest&&el.closest('a'))setTimeout(function(){setFabOpen(false)},60);
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&fab.classList.contains('is-open'))setFabOpen(false);
@@ -1360,11 +1357,36 @@ if(ck&&!ckDone){
 }
 
 /* Трекинг целей Яндекс Метрики (114810192) */
+function reachGoalAndOpen(goal, params, href, e) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+    ym(114810192, 'reachGoal', goal, params);
+    return;
+  }
+  e.preventDefault();
+  var done = false;
+  function go() {
+    if (done) return;
+    done = true;
+    window.location.href = href;
+  }
+  var fallback = setTimeout(go, 250);
+  try {
+    ym(114810192, 'reachGoal', goal, params, function() {
+      clearTimeout(fallback);
+      go();
+    });
+  } catch (err) {
+    clearTimeout(fallback);
+    go();
+  }
+}
+
 document.addEventListener('click', function(e) {
   if (typeof ym !== 'function') return;
 
   // 1. Клики по ссылкам (WhatsApp, Телефон, SMS, Отзывы Яндекс, Сертификаты)
-  var link = e.target.closest('a');
+  var targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target ? e.target.parentElement : null);
+  var link = targetEl && targetEl.closest ? targetEl.closest('a') : null;
   if (link) {
     var href = link.getAttribute('href') || '';
     var place = link.closest('header') ? 'header' :
@@ -1379,23 +1401,16 @@ document.addEventListener('click', function(e) {
     if (href.indexOf('wa.me') !== -1) {
       ym(114810192, 'reachGoal', 'click_whatsapp', { place: place });
     } else if (href.indexOf('tel:') === 0) {
-      ym(114810192, 'reachGoal', 'click_phone', { place: place });
+      reachGoalAndOpen('click_phone', { place: place }, href, e);
     } else if (href.indexOf('sms:') === 0) {
-      ym(114810192, 'reachGoal', 'click_sms');
+      reachGoalAndOpen('click_sms', { place: place }, href, e);
     } else if (href.indexOf('yandex.ru/maps') !== -1 && link.closest('#reviews')) {
       ym(114810192, 'reachGoal', 'reviews_yandex_click');
     } else if (href.indexOf('certificates') !== -1) {
       ym(114810192, 'reachGoal', 'certs_click', { place: place });
     }
   }
-
-
- // 3. Переключение вкладок прайса (Маникюр / Педикюр / Дизайн / Доп. услуги)
-  var tabBtn = e.target.closest('#priceTabs button');
-  if (tabBtn) {
-    ym(114810192, 'reachGoal', 'price_tab_switch', { tab: tabBtn.textContent.trim() });
-  }
-});
+}, true);
 
 // 4. Раскрытие вопросов FAQ (вспомогательная цель для анализа возражений)
 document.querySelectorAll('#faq details').forEach(function(det) {

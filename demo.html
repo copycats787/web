@@ -185,7 +185,7 @@ body.menu-open .ck{z-index:15}
 .pl .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
 .pl .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-50%,-70%) rotate(45deg);transition:transform .26s ease,color .26s ease}
 .pl .sv.open .ch:after{transform:translate(-50%,-30%) rotate(225deg);color:var(--gold)}
-.pl .sd{display:block;height:0;overflow:hidden;transition:height .26s cubic-bezier(.4,0,.2,1)}
+.pl .sd{display:block;height:0;overflow:hidden;transition:height .22s cubic-bezier(.4,0,.2,1)}
 .pl .sd>div{opacity:0;transition:opacity .2s ease}
 .pl .sd.open>div{opacity:1}
 .price-track{overflow-anchor:none}
@@ -360,15 +360,16 @@ footer{background:var(--b);color:var(--bg);text-align:center;font-size:13px;padd
 footer p{opacity:.65;border-top:1px solid rgba(248,240,223,.2);padding-top:24px}
 
 /* Floating Action Button (FAB) with fan-out WhatsApp & Call */
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:12px;transition:bottom .45s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none;transition:bottom .45s cubic-bezier(.2,.8,.2,1),transform .4s cubic-bezier(.22,1,.36,1),opacity .35s ease}
 .fab.above-ck{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .fab.off{transform:translateY(24px) scale(.88);opacity:0;pointer-events:none}
+.fab.off .fab-main,.fab.off .fab-menu,.fab.off .fab-item{pointer-events:none}
 .fab-backdrop{position:fixed;inset:0;z-index:24;background:rgba(33,33,33,.14);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
 .fab-backdrop.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
-.fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
-.fab.is-open .fab-menu{pointer-events:auto}
-.fab-item{display:inline-flex;align-items:center;justify-content:flex-end;gap:12px;padding:6px 6px 6px 20px;min-height:60px;min-width:196px;border-radius:100px;background:rgba(255,255,255,.98);color:var(--t);text-decoration:none;border:1px solid rgba(103,51,24,.14);box-shadow:0 10px 28px rgba(103,51,24,.18);opacity:0;transform:translateY(14px) scale(.86);transform-origin:right bottom;transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
-.fab.is-open .fab-item{opacity:1;transform:translateY(0) scale(1)}
+.fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none;visibility:hidden;transition:visibility 0s linear .28s}
+.fab.is-open .fab-menu{pointer-events:auto;visibility:visible;transition:visibility 0s}
+.fab-item{display:inline-flex;align-items:center;justify-content:flex-end;gap:12px;padding:6px 6px 6px 20px;min-height:60px;min-width:196px;border-radius:100px;background:rgba(255,255,255,.98);color:var(--t);text-decoration:none;border:1px solid rgba(103,51,24,.14);box-shadow:0 10px 28px rgba(103,51,24,.18);opacity:0;pointer-events:none;transform:translateY(14px) scale(.86);transform-origin:right bottom;transition:opacity .24s ease,transform .3s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
+.fab.is-open .fab-item{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
 .fab.is-open .fab-item:nth-child(3){transition-delay:.02s}
 .fab.is-open .fab-item:nth-child(2){transition-delay:.06s}
 .fab.is-open .fab-item:nth-child(1){transition-delay:.10s}
@@ -378,7 +379,7 @@ footer p{opacity:.65;border-top:1px solid rgba(248,240,223,.2);padding-top:24px}
 .fab-item.wa .fab-ico{background:#25D366}
 .fab-item.tel .fab-ico{background:#80543b}
 .fab-item.sms .fab-ico{background:var(--gold)}
-.fab-main{position:relative;width:54px;height:54px;border-radius:50%;border:0;background:#80543b;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(103,51,24,.34);transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .25s ease}
+.fab-main{position:relative;width:54px;height:54px;border-radius:50%;border:0;background:#80543b;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;box-shadow:0 8px 24px rgba(103,51,24,.34);transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .25s ease}
 .fab-main:active{transform:scale(.93)}
 .fab.is-open .fab-main{background:var(--b)}
 .fab-main .ico-open,.fab-main .ico-close{position:absolute;transition:opacity .22s ease,transform .28s cubic-bezier(.22,1,.36,1)}
@@ -1006,7 +1007,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
       sd._sdTimer=setTimeout(function(){
         stopSdAnim(sd);
         if(sd.classList.contains('open'))sd.style.height='auto';
-      },320);
+      },260);
     }else{
       sd.classList.remove('open');
       if(curH<=0.5){
@@ -1023,20 +1024,49 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
       sd.style.height='0px';
     }
   }
+  function toggleService(btn){
+    var list=btn.closest('.pl');
+    var willOpen=!btn.classList.contains('open');
+    list.querySelectorAll('.sv').forEach(function(b){
+      if(b!==btn&&b.classList.contains('open')){
+        b.classList.remove('open');
+        b.setAttribute('aria-expanded','false');
+        setSdOpen(b.parentNode.querySelector('.sd'),false);
+      }
+    });
+    btn.classList.toggle('open',willOpen);
+    btn.setAttribute('aria-expanded',willOpen?'true':'false');
+    setSdOpen(btn.parentNode.querySelector('.sd'),willOpen);
+    if(willOpen&&typeof ym==='function'){
+      var svcSpan=btn.querySelector('span');
+      var svcName=svcSpan&&svcSpan.childNodes[0]?svcSpan.childNodes[0].textContent.trim():'';
+      ym(114810192,'reachGoal','price_service_open',{service:svcName});
+    }
+  }
+  var lastSvTouch=0;
   document.querySelectorAll('.pl .sv').forEach(function(btn){
+    var tx=0,ty=0,moved=false;
+    btn.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1)return;
+      tx=e.touches[0].clientX;
+      ty=e.touches[0].clientY;
+      moved=false;
+    },{passive:true});
+    btn.addEventListener('touchmove',function(e){
+      if(e.touches.length!==1)return;
+      if(Math.abs(e.touches[0].clientX-tx)>10||Math.abs(e.touches[0].clientY-ty)>10)moved=true;
+    },{passive:true});
+    btn.addEventListener('touchend',function(e){
+      if(moved||!e.changedTouches.length)return;
+      var t=e.changedTouches[0];
+      if(Math.abs(t.clientX-tx)>12||Math.abs(t.clientY-ty)>12)return;
+      lastSvTouch=Date.now();
+      e.preventDefault();
+      toggleService(btn);
+    },{passive:false});
     btn.addEventListener('click',function(){
-      var list=btn.closest('.pl');
-      var willOpen=!btn.classList.contains('open');
-      list.querySelectorAll('.sv').forEach(function(b){
-        if(b!==btn&&b.classList.contains('open')){
-          b.classList.remove('open');
-          b.setAttribute('aria-expanded','false');
-          setSdOpen(b.parentNode.querySelector('.sd'),false);
-        }
-      });
-      btn.classList.toggle('open',willOpen);
-      btn.setAttribute('aria-expanded',willOpen?'true':'false');
-      setSdOpen(btn.parentNode.querySelector('.sd'),willOpen);
+      if(Date.now()-lastSvTouch<450)return;
+      toggleService(btn);
     });
   });
 })();
@@ -1147,21 +1177,48 @@ if(fab&&fabBtn){
       ym(114810192,'reachGoal','fab_open');
     }
   });
-  document.addEventListener('click',function(e){
-    var targetEl=e.target&&e.target.nodeType===1?e.target:(e.target?e.target.parentElement:null);
-    var cta=targetEl&&targetEl.closest?targetEl.closest('.sv-cta[data-open-fab]'):null;
-    if(!cta)return;
-    e.preventDefault();
-    e.stopPropagation();
+  function openFabFromCta(cta){
     fab.classList.remove('off');
     setFabOpen(true);
     if(typeof ym==='function'){
       var li=cta.closest('li'),sp=li?li.querySelector('.sv span'):null;
       ym(114810192,'reachGoal','fab_open',{from:'service_cta',service:sp&&sp.childNodes[0]?sp.childNodes[0].textContent.trim():''});
     }
+  }
+  var lastCtaTouch=0;
+  document.querySelectorAll('.sv-cta[data-open-fab]').forEach(function(cta){
+    var cx=0,cy=0,cmoved=false;
+    cta.addEventListener('touchstart',function(e){
+      if(e.touches.length!==1)return;
+      cx=e.touches[0].clientX;
+      cy=e.touches[0].clientY;
+      cmoved=false;
+    },{passive:true});
+    cta.addEventListener('touchmove',function(e){
+      if(e.touches.length!==1)return;
+      if(Math.abs(e.touches[0].clientX-cx)>10||Math.abs(e.touches[0].clientY-cy)>10)cmoved=true;
+    },{passive:true});
+    cta.addEventListener('touchend',function(e){
+      if(cmoved||!e.changedTouches.length)return;
+      var t=e.changedTouches[0];
+      if(Math.abs(t.clientX-cx)>12||Math.abs(t.clientY-cy)>12)return;
+      lastCtaTouch=Date.now();
+      e.preventDefault();
+      e.stopPropagation();
+      openFabFromCta(cta);
+    },{passive:false});
+  });
+  document.addEventListener('click',function(e){
+    var targetEl=e.target&&e.target.nodeType===1?e.target:(e.target?e.target.parentElement:null);
+    var cta=targetEl&&targetEl.closest?targetEl.closest('.sv-cta[data-open-fab]'):null;
+    if(!cta)return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(Date.now()-lastCtaTouch<450)return;
+    openFabFromCta(cta);
   },true);
   if(fabBackdrop)fabBackdrop.addEventListener('click',function(){
-    if(Date.now()-fabOpenedAt<150)return;
+    if(Date.now()-fabOpenedAt<250)return;
     setFabOpen(false);
   });
   fabMenu.addEventListener('click',function(e){
@@ -1307,13 +1364,6 @@ document.addEventListener('click', function(e) {
     }
   }
 
-  // 2. Раскрытие услуги в прайсе (срабатывает только при открытии карточки)
-  var svcBtn = e.target.closest('.pl .sv');
-  if (svcBtn && svcBtn.classList.contains('open')) {
-    var svcSpan = svcBtn.querySelector('span');
-    var svcName = svcSpan ? svcSpan.childNodes[0].textContent.trim() : '';
-    ym(114810192, 'reachGoal', 'price_service_open', { service: svcName });
-  }
 
  // 3. Переключение вкладок прайса (Маникюр / Педикюр / Дизайн / Доп. услуги)
   var tabBtn = e.target.closest('#priceTabs button');

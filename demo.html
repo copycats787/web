@@ -185,9 +185,9 @@ body.menu-open .ck{z-index:15}
 .pl .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
 .pl .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-50%,-70%) rotate(45deg);transition:transform .3s ease,color .3s ease}
 .pl .sv.open .ch:after{transform:translate(-50%,-30%) rotate(225deg);color:var(--gold)}
-.pl .sd{height:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:height var(--pd) var(--pe),visibility 0s linear var(--pd)}
-.pl .sd.open{visibility:visible;pointer-events:auto;transition:height var(--pd) var(--pe),visibility 0s}
-.pl .sd>div{opacity:0;transform:translate3d(0,-4px,0);transition:opacity .24s ease,transform var(--pd) var(--pe)}
+.pl .sd{display:grid;grid-template-rows:0fr;visibility:hidden;pointer-events:none;transition:grid-template-rows var(--pd) var(--pe),visibility 0s linear var(--pd)}
+.pl .sd.open{grid-template-rows:1fr;visibility:visible;pointer-events:auto;transition:grid-template-rows var(--pd) var(--pe),visibility 0s}
+.pl .sd>div{overflow:hidden;min-height:0;opacity:0;transform:translate3d(0,-4px,0);transition:opacity .22s ease,transform var(--pd) var(--pe)}
 .pl .sd.open>div{opacity:1;transform:translate3d(0,0,0);transition-delay:.04s}
 .price-track{overflow-anchor:none}
 /* мягкий fade неактивных колонок при перелистывании (только мобильная раскладка, где видна одна колонка) */
@@ -979,107 +979,35 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
   }
 })();
 
-/* Price: раскрытие описания услуги (одна открытая в карточке), плавная анимация высоты */
-function svcSet(sd,open){
-  if(!sd)return;
-  if(sd._t){sd.removeEventListener('transitionend',sd._t);sd._t=null}
-  if(sd._raf){cancelAnimationFrame(sd._raf);sd._raf=0}
-  clearTimeout(sd._tt);
-  sd._open=!!open;
-  var from=sd.getBoundingClientRect().height,to=0;
-  if(open){
-    sd.style.transition='none';
-    sd.style.height='auto';
-    to=sd.getBoundingClientRect().height;
-    sd.style.height=from+'px';
-    sd.offsetHeight;
-    sd.style.transition='';
-    sd.classList.add('open');
-    sd._raf=requestAnimationFrame(function(){
-      sd._raf=0;
-      if(!sd._open)return;
-      sd.style.height=to+'px';
-    });
-  }else{
-    sd.style.transition='none';
-    sd.style.height=from+'px';
-    sd.offsetHeight;
-    sd.style.transition='';
-    sd.classList.remove('open');
-    sd._raf=requestAnimationFrame(function(){
-      sd._raf=0;
-      if(sd._open)return;
-      sd.style.height='0px';
-    });
-  }
-  sd._to=to;
-  function done(){
-    if(sd._t){sd.removeEventListener('transitionend',sd._t);sd._t=null}
-    clearTimeout(sd._tt);
-    if(sd._open){
-      sd.style.height='auto';
-    }else{
-      sd.style.height='0px';
-    }
-    sd._to=null;
-  }
-  sd._t=function(ev){
-    if(ev.target!==sd||ev.propertyName!=='height')return;
-    done();
-  };
-  sd.addEventListener('transitionend',sd._t);
-  sd._tt=setTimeout(done,520);
-}
+/* Price: раскрытие описания услуги (чистый CSS Grid 0fr->1fr, без гонок JS-анимаций и зависаний) */
 document.querySelectorAll('.pl .sv').forEach(function(btn){
   btn.addEventListener('click',function(){
-    var list=btn.closest('.pl'),willOpen=!btn.classList.contains('open');
+    var list=btn.closest('.pl');
+    var willOpen=!btn.classList.contains('open');
     list.querySelectorAll('.sv').forEach(function(b){
-      if(b.classList.contains('open')){b.classList.remove('open');b.setAttribute('aria-expanded','false');svcSet(b.parentNode.querySelector('.sd'),false)}
+      if(b!==btn){
+        b.classList.remove('open');
+        b.setAttribute('aria-expanded','false');
+        var otherSd=b.parentNode.querySelector('.sd');
+        if(otherSd)otherSd.classList.remove('open');
+      }
     });
-    if(willOpen){btn.classList.add('open');btn.setAttribute('aria-expanded','true');svcSet(btn.parentNode.querySelector('.sd'),true)}
-    if(window.priceFit)window.priceFit(); /* высота слайдера стартует в том же кадре и с той же кривой, что и описание */
+    btn.classList.toggle('open',willOpen);
+    btn.setAttribute('aria-expanded',willOpen?'true':'false');
+    var sd=btn.parentNode.querySelector('.sd');
+    if(sd)sd.classList.toggle('open',willOpen);
   });
 });
+
 /* Price slider logic */
 var pTabs=document.getElementById('priceTabs');
 var pTrack=document.getElementById('priceTrack');
 if(pTabs&&pTrack){
-  var pSlider=pTrack.parentElement;
   var pb=pTabs.querySelectorAll('button');
   var pc=pTrack.querySelectorAll('.card');
-  var pLock=false,pTimer,pCur=0,pBusy=false,pBusyT=0,P_MS=440;
+  var pLock=false,pTimer,pCur=0;
   pTrack.classList.add('fx');
   if(pc[0])pc[0].classList.add('is-on');
-
-  /* высота колонки в дробных px с учётом ещё раскрывающихся описаний (берём конечную высоту) */
-  function cardH(i){
-    var c=pc[i],h=c.getBoundingClientRect().height;
-    c.querySelectorAll('.sd').forEach(function(sd){
-      if(sd._to!=null)h+=sd._to-sd.getBoundingClientRect().height;
-    });
-    return h;
-  }
-  function wantH(){
-    var h=cardH(pCur);
-    if(window.innerWidth>=760&&pc[pCur+1])h=Math.max(h,cardH(pCur+1));
-    return h;
-  }
-  function fitPrice(animate){
-    if(!pc[pCur])return;
-    if(!animate&&pBusy)return; /* пока идёт анимация, ResizeObserver не трогает высоту */
-    var h=wantH();
-    var curH=parseFloat(pSlider.style.height);
-    if(!isNaN(curH)&&Math.abs(curH-h)<.5)return;
-    if(animate){
-      pBusy=true;clearTimeout(pBusyT);
-      pBusyT=setTimeout(function(){pBusy=false;fitPrice(false)},P_MS+80);
-      pSlider.style.transition='height var(--pd) var(--pe)';
-    }else{
-      pSlider.style.transition='none';
-    }
-    pSlider.style.height=h+'px';
-  }
-  window.priceFit=function(){fitPrice(true)};
 
   function updatePriceTabs(idx){
     var changed=pCur!==idx;
@@ -1087,11 +1015,10 @@ if(pTabs&&pTrack){
     pb.forEach(function(b, i){ b.classList.toggle('active', i===idx); });
     pc.forEach(function(c, i){ c.classList.toggle('is-on', i===idx); });
     if(pb[idx]){
-       var tabScroll=pb[idx].offsetLeft - (pTabs.offsetWidth/2) + (pb[idx].offsetWidth/2);
-       pTabs.scrollTo({left:tabScroll, behavior:'smooth'});
+      var tabScroll=pb[idx].offsetLeft - (pTabs.offsetWidth/2) + (pb[idx].offsetWidth/2);
+      pTabs.scrollTo({left:tabScroll, behavior:'smooth'});
     }
     if(changed){
-      fitPrice(true);
       clearTimeout(window._pYmT);
       window._pYmT=setTimeout(function(){
         if(typeof ym==='function'&&pb[idx]){
@@ -1101,8 +1028,6 @@ if(pTabs&&pTrack){
     }
   }
 
-  /* блокировка скролл-синхронизации на время программной прокрутки по клику на вкладку:
-     снимается, когда прокрутка реально закончилась (а не по фиксированному таймеру) */
   function pUnlock(){pLock=false;clearTimeout(pTimer)}
   pTabs.addEventListener('click', function(e){
     if(e.target.tagName==='BUTTON'){
@@ -1124,22 +1049,9 @@ if(pTabs&&pTrack){
     idx=Math.max(0, Math.min(pc.length-1, idx));
     var currentActive=pTabs.querySelector('.active');
     if(!currentActive || parseInt(currentActive.getAttribute('data-index'),10)!==idx){
-       updatePriceTabs(idx);
+      updatePriceTabs(idx);
     }
   }, {passive:true});
-
-  if('ResizeObserver' in window){
-    var pRo=new ResizeObserver(function(){fitPrice(false)});
-    pc.forEach(function(card){pRo.observe(card)});
-  }else{
-    pTrack.querySelectorAll('.sv').forEach(function(btn){
-      btn.addEventListener('click',function(){setTimeout(function(){fitPrice(true)},400)});
-    });
-  }
-  fitPrice(false);
-  window.addEventListener('resize',function(){fitPrice(false)});
-  window.addEventListener('load',function(){fitPrice(false)});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitPrice(false)});
 }
 
 /* Approach slider */

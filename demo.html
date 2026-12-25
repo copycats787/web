@@ -185,17 +185,17 @@ body.menu-open .ck{z-index:15}
 .pl .ch{position:relative;flex:0 0 18px;width:18px;height:1.5em;color:var(--b)}
 .pl .ch:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translate(-50%,-70%) rotate(45deg);transition:transform .3s ease,color .3s ease}
 .pl .sv.open .ch:after{transform:translate(-50%,-30%) rotate(225deg);color:var(--gold)}
-.pl .sd{height:0;overflow:hidden;visibility:hidden;transition:height var(--pd) var(--pe),visibility 0s linear var(--pd)}
-.pl .sd.open{visibility:visible;transition:height var(--pd) var(--pe),visibility 0s}
-.pl .sd>div{opacity:0;transform:translate3d(0,-6px,0);transition:opacity .28s ease,transform var(--pd) var(--pe);will-change:opacity,transform}
-.pl .sd.open>div{opacity:1;transform:translate3d(0,0,0);transition-delay:.06s}
+.pl .sd{height:0;overflow:hidden;visibility:hidden;pointer-events:none;transition:height var(--pd) var(--pe),visibility 0s linear var(--pd)}
+.pl .sd.open{visibility:visible;pointer-events:auto;transition:height var(--pd) var(--pe),visibility 0s}
+.pl .sd>div{opacity:0;transform:translate3d(0,-4px,0);transition:opacity .24s ease,transform var(--pd) var(--pe)}
+.pl .sd.open>div{opacity:1;transform:translate3d(0,0,0);transition-delay:.04s}
 .price-track{overflow-anchor:none}
 /* мягкий fade неактивных колонок при перелистывании (только мобильная раскладка, где видна одна колонка) */
 .price-track .card{transition:transform .4s ease,box-shadow .4s ease,opacity var(--pd) var(--pe)}
 @media(max-width:759px){.price-track.fx .card:not(.is-on){opacity:.45}}
 @media(prefers-reduced-motion:reduce){.price-slider{--pd:.01s}}
 .pl .sd p{font-size:14.5px;opacity:.85;padding:6px 0 10px}
-.pl .sd .sv-cta{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:7px 14px;border-radius:100px;background:rgba(128,84,59,.09);color:var(--t);font-family:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid rgba(103,51,24,.14);cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .2s ease}
+.pl .sd .sv-cta{position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 16px;border-radius:100px;background:rgba(128,84,59,.09);color:var(--t);font-family:inherit;font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid rgba(103,51,24,.14);cursor:pointer;touch-action:manipulation;transition:background-color .25s ease,color .25s ease,transform .2s ease}
 .pl .sd .sv-cta:hover{background:#80543b;color:#fff;border-color:#80543b}
 .pl .sd .sv-cta:active{transform:scale(.97)}
 .pl b{flex:0 0 auto;white-space:nowrap;color:var(--b);text-align:right}
@@ -981,28 +981,54 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
 
 /* Price: раскрытие описания услуги (одна открытая в карточке), плавная анимация высоты */
 function svcSet(sd,open){
+  if(!sd)return;
   if(sd._t){sd.removeEventListener('transitionend',sd._t);sd._t=null}
+  if(sd._raf){cancelAnimationFrame(sd._raf);sd._raf=0}
   clearTimeout(sd._tt);
+  sd._open=!!open;
   var from=sd.getBoundingClientRect().height,to=0;
   if(open){
-    /* точная (дробная) высота содержимого, чтобы в конце переход на auto не давал скачка */
+    sd.style.transition='none';
     sd.style.height='auto';
     to=sd.getBoundingClientRect().height;
     sd.style.height=from+'px';
     sd.offsetHeight;
+    sd.style.transition='';
     sd.classList.add('open');
-    sd.offsetHeight;
-    sd.style.height=to+'px';
+    sd._raf=requestAnimationFrame(function(){
+      sd._raf=0;
+      if(!sd._open)return;
+      sd.style.height=to+'px';
+    });
   }else{
+    sd.style.transition='none';
     sd.style.height=from+'px';
     sd.offsetHeight;
+    sd.style.transition='';
     sd.classList.remove('open');
-    sd.style.height='0px';
+    sd._raf=requestAnimationFrame(function(){
+      sd._raf=0;
+      if(sd._open)return;
+      sd.style.height='0px';
+    });
   }
-  sd._to=to; /* конечная высота: слайдер берёт её для синхронной анимации */
-  sd._t=function(ev){if(ev.target!==sd||ev.propertyName!=='height')return;if(open)sd.style.height='auto';sd._to=null;sd.removeEventListener('transitionend',sd._t);sd._t=null};
+  sd._to=to;
+  function done(){
+    if(sd._t){sd.removeEventListener('transitionend',sd._t);sd._t=null}
+    clearTimeout(sd._tt);
+    if(sd._open){
+      sd.style.height='auto';
+    }else{
+      sd.style.height='0px';
+    }
+    sd._to=null;
+  }
+  sd._t=function(ev){
+    if(ev.target!==sd||ev.propertyName!=='height')return;
+    done();
+  };
   sd.addEventListener('transitionend',sd._t);
-  sd._tt=setTimeout(function(){sd._to=null},620);
+  sd._tt=setTimeout(done,520);
 }
 document.querySelectorAll('.pl .sv').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -1169,13 +1195,14 @@ if(fab&&fabBtn){
     var cta=e.target.closest('.sv-cta[data-open-fab]');
     if(!cta)return;
     e.preventDefault();
+    e.stopPropagation();
     fab.classList.remove('off');
     setFabOpen(true);
     if(typeof ym==='function'){
       var li=cta.closest('li'),sp=li?li.querySelector('.sv span'):null;
       ym(114810192,'reachGoal','fab_open',{from:'service_cta',service:sp?sp.childNodes[0].textContent.trim():''});
     }
-  });
+  },true);
   if(fabBackdrop)fabBackdrop.addEventListener('click',function(){setFabOpen(false)});
   fabMenu.addEventListener('click',function(e){
     if(e.target.closest('a'))setFabOpen(false);

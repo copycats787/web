@@ -168,6 +168,7 @@ body.menu-open .ck{z-index:15}
 .price-tabs button.active{background:var(--b);color:var(--w);border-color:var(--b)}
 
 .price-slider{--pd:.44s;--pe:cubic-bezier(.4,0,.2,1);margin:-24px -22px -64px;padding:24px 0 64px;overflow:hidden;box-sizing:content-box}
+.price-slider.is-anim{transition:opacity .8s ease,transform .8s ease,height .3s cubic-bezier(.4,0,.2,1)}
 .price-track{display:flex;align-items:flex-start;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 22px;margin:0}
 .price-track::-webkit-scrollbar{display:none}
 .price-track .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;margin:0}
@@ -1075,17 +1076,33 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
 var pTabs=document.getElementById('priceTabs');
 var pTrack=document.getElementById('priceTrack');
 if(pTabs&&pTrack){
+  var pSlider=pTrack.parentNode;
   var pb=pTabs.querySelectorAll('button');
   var pc=pTrack.querySelectorAll('.card');
   var pLock=false,pTimer,pCur=0;
   pTrack.classList.add('fx');
   if(pc[0])pc[0].classList.add('is-on');
 
+  function fitPrice(animate){
+    if(!pSlider||!pc.length)return;
+    var h=0;
+    if(window.innerWidth>=760&&pc.length>1){
+      var i1=Math.min(pCur,pc.length-2);
+      h=Math.max(pc[i1].offsetHeight,pc[i1+1].offsetHeight);
+    }else if(pc[pCur]){
+      h=pc[pCur].offsetHeight;
+    }
+    if(h<=0)return;
+    pSlider.classList.toggle('is-anim',!!animate);
+    pSlider.style.height=h+'px';
+  }
+
   function updatePriceTabs(idx){
     var changed=pCur!==idx;
     pCur=idx;
     pb.forEach(function(b, i){ b.classList.toggle('active', i===idx); });
     pc.forEach(function(c, i){ c.classList.toggle('is-on', i===idx); });
+    fitPrice(changed);
     if(pb[idx]){
       var tabScroll=pb[idx].offsetLeft - (pTabs.offsetWidth/2) + (pb[idx].offsetWidth/2);
       pTabs.scrollTo({left:tabScroll, behavior:'smooth'});
@@ -1124,6 +1141,15 @@ if(pTabs&&pTrack){
       updatePriceTabs(idx);
     }
   }, {passive:true});
+
+  if('ResizeObserver' in window){
+    var pRo=new ResizeObserver(function(){fitPrice(false);});
+    pc.forEach(function(c){pRo.observe(c);});
+  }
+  window.addEventListener('resize',function(){fitPrice(false);});
+  window.addEventListener('load',function(){fitPrice(false);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitPrice(false);});
+  fitPrice(false);
 }
 
 /* Approach slider */
